@@ -1,0 +1,37 @@
+@page "{id:guid}"
+@model HelpDesk.Web.Pages.Tickets.DetailsModel
+
+@{
+    ViewData["Title"] = "Ticket details";
+    var ticket = Model.SupportTicket!;
+}
+
+<div class="container py-4" style="max-width: 720px;">
+    <h1>Ticket details</h1>
+    <p class="text-muted">Save this ID to view your request again.</p>
+
+    <div class="card">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Ticket ID</dt>
+                <dd class="col-sm-9"><code>@ticket.Id</code></dd>
+
+                <dt class="col-sm-3">Subject</dt>
+                <dd class="col-sm-9">@ticket.Subject</dd>
+
+                <dt class="col-sm-3">Description</dt>
+                <dd class="col-sm-9">@ticket.Description</dd>
+
+                <dt class="col-sm-3">Category</dt>
+                <dd class="col-sm-9">@ticket.Category</dd>
+
+                <dt class="col-sm-3">Status</dt>
+                <dd class="col-sm-9">@ticket.Status</dd>
+            </dl>
+        </div>
+    </div>
+
+    <a asp-page="./Create" class="btn btn-outline-primary mt-3">
+        Create another ticket
+    </a>
+</div>

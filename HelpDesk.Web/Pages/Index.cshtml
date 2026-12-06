@@ -1,10 +1,17 @@
 ﻿@page
 @model IndexModel
+
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "IT Help Desk";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container py-5 text-center">
+    <h1 class="display-5">IT Help Desk</h1>
+    <p class="lead mt-3">
+        Submit a support request and receive a ticket ID to follow it.
+    </p>
+
+    <a asp-page="/Tickets/Create" class="btn btn-primary btn-lg mt-2">
+        Create a support ticket
+    </a>
 </div>
