@@ -4,11 +4,16 @@ namespace HelpDesk.Web.Domain;
 
 public sealed class Ticket
 {
-    private Ticket() { }
+    public string Subject { get; }
+    public string Description { get; }
+    public string Category { get; }
 
-    public string Subject => "";
-    public string Description => "";
-    public string Category => "";
+    private Ticket(string subject, string description, string category)
+    {
+        Subject = subject;
+        Description = description;
+        Category = category;
+    }
 
     public static Ticket Create(
         string subject,
@@ -18,6 +23,6 @@ public sealed class Ticket
         if (string.IsNullOrWhiteSpace(subject))
             throw new ArgumentException("Subject is required.", nameof(subject));
 
-        return new Ticket();
+        return new Ticket(subject, description, category);
     }
 }
