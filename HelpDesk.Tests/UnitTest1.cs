@@ -27,4 +27,15 @@ public class TicketTests
         Assert.Equal("Cannot connect to Wi-Fi", ticket.Description);
         Assert.Equal("Network", ticket.Category);
     }
+    [Fact]
+public void Create_AssignsIdAndOpenStatus()
+{
+    var ticket = Ticket.Create(
+        "Wi-Fi issue",
+        "Cannot connect to Wi-Fi",
+        "Network");
+
+    Assert.NotEqual(Guid.Empty, ticket.Id);
+    Assert.Equal(TicketStatus.Open, ticket.Status);
+}
 }

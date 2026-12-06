@@ -2,11 +2,20 @@ using System;
 
 namespace HelpDesk.Web.Domain;
 
+public enum TicketStatus
+{
+    Open,
+    Closed
+}
+
 public sealed class Ticket
 {
     public string Subject { get; }
     public string Description { get; }
     public string Category { get; }
+
+    public Guid Id => Guid.Empty;
+    public TicketStatus Status => TicketStatus.Closed;
 
     private Ticket(string subject, string description, string category)
     {
