@@ -10,15 +10,17 @@ public enum TicketStatus
 
 public sealed class Ticket
 {
+    public Guid Id { get; }
+    public TicketStatus Status { get; }
+
     public string Subject { get; }
     public string Description { get; }
     public string Category { get; }
 
-    public Guid Id => Guid.Empty;
-    public TicketStatus Status => TicketStatus.Closed;
-
     private Ticket(string subject, string description, string category)
     {
+        Id = Guid.NewGuid();
+        Status = TicketStatus.Open;
         Subject = subject;
         Description = description;
         Category = category;
