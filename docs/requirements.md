@@ -1,0 +1,40 @@
+# IT Help Desk — Requirements Draft
+
+Version: 0.1  
+Status: Draft; independent review pending  
+Client profile: Simulated university IT coordinator
+
+## Scope
+
+The current increment lets a requester create a support ticket and view it using its ID. Only synthetic demonstration data is used.
+
+## HD-05 requirements
+
+| ID | Level / Nature | Statement | Source | Priority | Status | Verification |
+| --- | --- | --- | --- | --- | --- | --- |
+| UR-01 | User / Functional | A requester shall be able to submit a support ticket and receive its ID. | Team assumption | Must | Draft | Create-and-view scenario |
+| SR-01 | System / Functional | The system shall reject a blank or whitespace-only subject without creating a ticket. | Team assumption | Must | Draft | Unit and page-handler tests |
+| SR-02 | System / Functional | The system shall store the subject, description, and category of a valid ticket. | Team assumption | Must | Draft | Unit and SQLite integration tests |
+| SR-03 | System / Functional | A new ticket shall receive a nonempty ID and start in Open status. | Team assumption | Must | Draft | Unit test |
+| SR-04 | System / Functional | The system shall save a valid ticket and retrieve it by ID after an application restart. | Team assumption | Must | Draft | SQLite integration test and manual restart check |
+
+## Acceptance scenario
+
+Given valid subject, description, and category, when a requester submits the form, then one ticket is stored, an ID is assigned, its status is Open, and its detail page displays the submitted values.
+
+Given a blank subject, when the requester submits the form, then validation is displayed and no ticket is stored.
+
+## Questions for independent review
+
+- Which fields must be mandatory?
+- Which ticket categories should be available?
+- Who may view a ticket using its ID? The current prototype has no requester login.
+- What are the allowed status transitions and response deadlines?
+
+## Traceability
+
+Work item: GitHub issue #1. Implementation: `Ticket`, ticket Razor Pages, and SQLite context. Verification: `TicketTests`, `TicketPersistenceTests`, and `TicketPageTests`. Red and Green revisions are retained on the feature branch.
+
+## Change history
+
+- v0.1: Initial draft based on the team's working assumptions; no client approval claimed.
