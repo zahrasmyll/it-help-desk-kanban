@@ -1,10 +1,17 @@
-﻿namespace HelpDesk.Tests;
+﻿using System;
+using HelpDesk.Web.Domain;
+using Xunit;
 
-public class UnitTest1
+namespace HelpDesk.Tests;
+
+public class TicketTests
 {
-    [Fact]
-    public void Test1()
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Create_RejectsBlankSubject(string subject)
     {
-
+        Assert.Throws<ArgumentException>(() =>
+            Ticket.Create(subject, "Cannot connect to Wi-Fi", "Network"));
     }
 }
