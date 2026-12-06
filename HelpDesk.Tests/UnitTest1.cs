@@ -14,4 +14,17 @@ public class TicketTests
         Assert.Throws<ArgumentException>(() =>
             Ticket.Create(subject, "Cannot connect to Wi-Fi", "Network"));
     }
+
+    [Fact]
+    public void Create_WithValidDetails_StoresTicketData()
+    {
+        var ticket = Ticket.Create(
+            "Wi-Fi issue",
+            "Cannot connect to Wi-Fi",
+            "Network");
+
+        Assert.Equal("Wi-Fi issue", ticket.Subject);
+        Assert.Equal("Cannot connect to Wi-Fi", ticket.Description);
+        Assert.Equal("Network", ticket.Category);
+    }
 }

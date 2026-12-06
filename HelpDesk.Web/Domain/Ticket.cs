@@ -6,6 +6,10 @@ public sealed class Ticket
 {
     private Ticket() { }
 
+    public string Subject => "";
+    public string Description => "";
+    public string Category => "";
+
     public static Ticket Create(
         string subject,
         string description,
