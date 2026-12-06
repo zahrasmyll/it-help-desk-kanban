@@ -1,3 +1,5 @@
+using System;
+
 namespace HelpDesk.Web.Domain;
 
 public sealed class Ticket
@@ -9,6 +11,9 @@ public sealed class Ticket
         string description,
         string category)
     {
+        if (string.IsNullOrWhiteSpace(subject))
+            throw new ArgumentException("Subject is required.", nameof(subject));
+
         return new Ticket();
     }
 }
