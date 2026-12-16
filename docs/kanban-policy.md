@@ -13,8 +13,9 @@ Backlog → Ready → In progress → In review → Done
 - In review: Work is ready for an independent review; tests and CI results are available where applicable.
 - Done: Acceptance criteria are met, review feedback is addressed, and CI passes.
 
-## Work in progress limits
+## Column limits
 
+- Backlog capacity: maximum 5 items.
 - In progress: maximum 2 items.
 - In review: maximum 2 items.
 - A blocked item still counts toward its column's limit.
@@ -27,3 +28,4 @@ Mark an item as blocked, record the reason and the action needed to unblock it, 
 ## Flow measures
 
 Record each item's start date when it enters In progress and completion date when it enters Done. Track weekly throughput (items completed), cycle time (In progress to Done), and the number of items in progress. Report actual measurements once enough items have completed.
+Track work item age from entry into In progress until today for items that have not reached Done.
