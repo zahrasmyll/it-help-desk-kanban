@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HelpDesk.Web.Pages.Tickets;
 
-public class DetailsModel : PageModel
+public partial class DetailsModel : PageModel
 {
     private readonly HelpDeskDbContext _db;
 
