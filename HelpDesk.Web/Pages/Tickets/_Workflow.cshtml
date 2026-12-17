@@ -1,0 +1,103 @@
+@using HelpDesk.Web.Domain
+@model HelpDesk.Web.Pages.Tickets.DetailsModel
+@{
+    var ticket = Model.SupportTicket!;
+    var history = ticket.History;
+    var now = Model.Now;
+    var first = ticket.FirstResponseUtc;
+    var due = ticket.CreatedUtc + Ticket.ResponseLimit;
+    var canReopen = ticket.ReopenCount < Ticket.ReopenLimit
+        && ticket.ResolvedUtc is { } time && now - time <= Ticket.ReopenWindow;
+}
+
+<section aria-labelledby="activity" class="my-4">
+    <h2 id="activity" class="h4">Ticket activity</h2>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <p>
+        <strong>First response:</strong> @ticket.ResponseAt(now)
+        @if (first.HasValue)
+        {
+            <span> · @first.Value.ToString("u")</span>
+        }
+        @if (due.HasValue)
+        {
+            <span> · Due @due.Value.ToString("u")</span>
+        }
+        else
+        {
+            <span> · Creation time unavailable for this older ticket.</span>
+        }
+    </p>
+    @if (ticket.Resolution is not null)
+    {
+        <p><strong>Resolution:</strong> @ticket.Resolution</p>
+    }
+    <p>Reopened @ticket.ReopenCount of @Ticket.ReopenLimit times.</p>
+    @if (ticket.Status == TicketStatus.Resolved && ticket.ResolvedUtc is { } resolved)
+    {
+        <p>Reopening deadline: @((resolved + Ticket.ReopenWindow).ToString("u"))</p>
+    }
+    @if (ticket.Status == TicketStatus.Closed)
+    {
+        <p>This ticket is closed. No further changes are possible.</p>
+    }
+    else if (Model.LocalDemo)
+    {
+        <p class="text-muted">Local demonstration with simulated roles. Use sample tickets only.</p>
+        <form method="post" asp-page-handler="Change" asp-route-id="@ticket.Id">
+            <input type="hidden" name="version" value="@history.Count" />
+            <input type="hidden" name="role" value="Staff" />
+            @if (ticket.Status == TicketStatus.Open)
+            {
+                <button type="submit" name="next" value="InProgress" class="btn btn-primary">Staff: start work</button>
+            }
+            else if (ticket.Status == TicketStatus.InProgress)
+            {
+                <label for="resolution" class="form-label">How did you fix the problem?</label>
+                <textarea id="resolution" name="resolution" class="form-control mb-2" required></textarea>
+                <button type="submit" name="next" value="Resolved" class="btn btn-success">Staff: resolve ticket</button>
+            }
+            else if (ticket.Status == TicketStatus.Resolved)
+            {
+                <button type="submit" name="next" value="Closed" class="btn btn-secondary">Staff: close permanently</button>
+            }
+        </form>
+        @if (ticket.Status == TicketStatus.Resolved)
+        {
+            @if (canReopen)
+            {
+                <form method="post" asp-page-handler="Change" asp-route-id="@ticket.Id" class="mt-2">
+                    <input type="hidden" name="version" value="@history.Count" />
+                    <input type="hidden" name="role" value="Requester" />
+                    <button type="submit" name="next" value="Open" class="btn btn-outline-primary">Requester: reopen ticket</button>
+                </form>
+            }
+            else
+            {
+                <p>The reopening period has ended or the limit has been reached.</p>
+            }
+        }
+    }
+    else
+    {
+        <p>Changes are available in the local development demo only.</p>
+    }
+
+    @if (history.Count > 0)
+    {
+        <details class="mt-3">
+            <summary>History (UTC)</summary>
+            <ol class="mt-2">
+                @foreach (var change in history)
+                {
+                    <li>@change.AtUtc.ToString("u") · @change.Status
+                        @if (change.Resolution != null)
+                        {
+                            <span> · @change.Resolution</span>
+                        }
+                    </li>
+                }
+            </ol>
+        </details>
+    }
+</section>

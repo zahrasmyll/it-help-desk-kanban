@@ -18,6 +18,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<HelpDeskDbContext>();
     db.InitializeSchema();
+    db.EnsureWorkflowSchema();
 }
 
 if (!app.Environment.IsDevelopment())

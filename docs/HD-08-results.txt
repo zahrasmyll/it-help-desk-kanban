@@ -1,0 +1,80 @@
+Local output excerpts (paths and stack frames omitted)
+
+baseline
+Passed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 734 ms - HelpDesk.Tests.dll (net10.0)
+
+red1
+Failed HelpDesk.Tests.WorkflowTests.FirstResponseUsesOriginalDeadline(ticks: 0, waiting: Pending, replied: OnTime) [10 ms]
+Expected: Pending
+Actual:   Unknown
+Failed HelpDesk.Tests.WorkflowTests.FirstResponseUsesOriginalDeadline(ticks: 1, waiting: Overdue, replied: Late) [< 1 ms]
+Expected: Overdue
+Actual:   Unknown
+Failed HelpDesk.Tests.WorkflowTests.FirstResponseUsesOriginalDeadline(ticks: -1, waiting: Pending, replied: OnTime) [< 1 ms]
+Expected: Pending
+Actual:   Unknown
+Failed HelpDesk.Tests.WorkflowTests.EmptyResolutionDoesNotChangeTicket(reason: "") [< 1 ms]
+Failed HelpDesk.Tests.WorkflowTests.EmptyResolutionDoesNotChangeTicket(reason: "   ") [< 1 ms]
+Failed HelpDesk.Tests.WorkflowTests.EmptyResolutionDoesNotChangeTicket(reason: null) [< 1 ms]
+Failed HelpDesk.Tests.WorkflowTests.InvalidTransitionsAndWrongRolesAreRejected [5 ms]
+Failed HelpDesk.Tests.WorkflowTests.StaffCanResolveAndClose [< 1 ms]
+Failed!  - Failed:     8, Passed:    16, Skipped:     0, Total:    24, Duration: 639 ms - HelpDesk.Tests.dll (net10.0)
+
+green1
+Passed!  - Failed:     0, Passed:    24, Skipped:     0, Total:    24, Duration: 435 ms - HelpDesk.Tests.dll (net10.0)
+
+red2
+Failed HelpDesk.Tests.ReopenTests.NewWindowStartsAtLatestFixButThirdReopenFails [3 ms]
+Failed HelpDesk.Tests.ReopenTests.WithinWindowClearsActiveFixButRetainsEvidence(ticks: -1) [< 1 ms]
+Failed HelpDesk.Tests.ReopenTests.WithinWindowClearsActiveFixButRetainsEvidence(ticks: 0) [< 1 ms]
+Failed HelpDesk.Tests.WorkflowPersistenceTests.FreshContextRestoresTimesHistoryAndResolution [448 ms]
+Expected: 3
+Actual:   0
+Failed!  - Failed:     4, Passed:    25, Skipped:     0, Total:    29, Duration: 466 ms - HelpDesk.Tests.dll (net10.0)
+
+green2
+Passed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 580 ms - HelpDesk.Tests.dll (net10.0)
+
+red3
+Failed HelpDesk.Tests.WorkflowPageTests.StaleFormAndBlankResolutionLeaveStoredTicketAlone [555 ms]
+Expected: typeof(Microsoft.AspNetCore.Mvc.RedirectToPageResult)
+Actual:   typeof(Microsoft.AspNetCore.Mvc.RazorPages.PageResult)
+Failed HelpDesk.Tests.WorkflowPageTests.LegacyDatabaseCanRestartTwiceAndChangeWithoutInventingADeadline [2 ms]
+Expected: typeof(Microsoft.AspNetCore.Mvc.RedirectToPageResult)
+Actual:   typeof(Microsoft.AspNetCore.Mvc.RazorPages.PageResult)
+Failed HelpDesk.Tests.WorkflowPageTests.PostedRoleDoesNotEnableRemoteOrProductionWrites(environment: "Development", address: "192.0.2.1") [2 ms]
+Expected: typeof(Microsoft.AspNetCore.Mvc.StatusCodeResult)
+Actual:   typeof(Microsoft.AspNetCore.Mvc.RazorPages.PageResult)
+Failed HelpDesk.Tests.WorkflowPageTests.PostedRoleDoesNotEnableRemoteOrProductionWrites(environment: "Production", address: "127.0.0.1") [1 ms]
+Expected: typeof(Microsoft.AspNetCore.Mvc.StatusCodeResult)
+Actual:   typeof(Microsoft.AspNetCore.Mvc.RazorPages.PageResult)
+Failed!  - Failed:     4, Passed:    29, Skipped:     0, Total:    33, Duration: 575 ms - HelpDesk.Tests.dll (net10.0)
+
+green3
+Passed!  - Failed:     0, Passed:    33, Skipped:     0, Total:    33, Duration: 573 ms - HelpDesk.Tests.dll (net10.0)
+
+fault
+Failed HelpDesk.Tests.WorkflowTests.FirstResponseUsesOriginalDeadline(ticks: 0, waiting: Pending, replied: OnTime) [5 ms]
+Expected: OnTime
+Actual:   Late
+Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 18 ms - HelpDesk.Tests.dll (net10.0)
+
+restored
+Passed!  - Failed:     0, Passed:    33, Skipped:     0, Total:    33, Duration: 924 ms - HelpDesk.Tests.dll (net10.0)
+
+smoke
+Created: Open
+Staff InProgress ok
+Staff Resolved blank rejected
+Staff Resolved ok
+Requester Open ok
+Staff InProgress ok
+Staff Resolved ok
+Staff Closed ok
+Restart: Closed, first response on time, both resolutions, 1 reopen.
+
+merged
+Passed!  - Failed:     0, Passed:    51, Skipped:     0, Total:    51, Duration: 1 s - HelpDesk.Tests.dll (net10.0)
+
+integration
+Passed!  - Failed:     0, Passed:    52, Skipped:     0, Total:    52, Duration: 1 s - HelpDesk.Tests.dll (net10.0)
