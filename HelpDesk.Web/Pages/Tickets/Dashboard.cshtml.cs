@@ -1,6 +1,7 @@
 using HelpDesk.Web.Data;
 using HelpDesk.Web.Domain;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
 namespace HelpDesk.Web.Pages.Tickets;
 
@@ -19,8 +20,20 @@ public class DashboardModel : PageModel
     public IReadOnlyDictionary<string, int> CategoryCounts { get; private set; } =
         new Dictionary<string, int>();
 
-    public Task OnGetAsync()
+    public async Task OnGetAsync()
     {
-        return Task.CompletedTask;
+        var tickets = await _db.Tickets
+            .AsNoTracking()
+            .ToListAsync();
+
+        StatusCounts = Enum.GetValues<TicketStatus>()
+            .ToDictionary(
+                status => status,
+                status => tickets.Count(ticket => ticket.Status == status));
+
+        CategoryCounts = Ticket.Categories
+            .ToDictionary(
+                category => category,
+                category => tickets.Count(ticket => ticket.Category == category));
     }
 }
