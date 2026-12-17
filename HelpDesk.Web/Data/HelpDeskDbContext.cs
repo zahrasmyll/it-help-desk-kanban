@@ -19,6 +19,7 @@ public sealed class HelpDeskDbContext : DbContext
             entity.HasKey(ticket => ticket.Id);
             entity.Property(ticket => ticket.Status)
                 .HasConversion<string>()
+                .IsConcurrencyToken()
                 .IsRequired();
 
             entity.Property(ticket => ticket.Subject)
@@ -32,6 +33,16 @@ public sealed class HelpDeskDbContext : DbContext
             entity.Property(ticket => ticket.Category)
                 .IsRequired()
                 .HasMaxLength(80);
+
+            entity.OwnsMany(t => t.History, events =>
+            {
+                events.ToTable("TicketEvents");
+                events.WithOwner().HasForeignKey("TicketId");
+                events.HasKey("TicketId", nameof(TicketEvent.Step));
+                events.Property(e => e.Step).ValueGeneratedNever();
+                events.Property(e => e.Status).HasConversion<string>();
+            });
+            entity.Navigation(t => t.History).UsePropertyAccessMode(PropertyAccessMode.Field);
         });
     }
 }
