@@ -1,0 +1,41 @@
+﻿using System;
+using HelpDesk.Web.Domain;
+using Xunit;
+
+namespace HelpDesk.Tests;
+
+public class TicketTests
+{
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Create_RejectsBlankSubject(string subject)
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Ticket.Create(subject, "Cannot connect to Wi-Fi", "Network"));
+    }
+
+    [Fact]
+    public void Create_WithValidDetails_StoresTicketData()
+    {
+        var ticket = Ticket.Create(
+            "Wi-Fi issue",
+            "Cannot connect to Wi-Fi",
+            "Network");
+
+        Assert.Equal("Wi-Fi issue", ticket.Subject);
+        Assert.Equal("Cannot connect to Wi-Fi", ticket.Description);
+        Assert.Equal("Network", ticket.Category);
+    }
+    [Fact]
+public void Create_AssignsIdAndOpenStatus()
+{
+    var ticket = Ticket.Create(
+        "Wi-Fi issue",
+        "Cannot connect to Wi-Fi",
+        "Network");
+
+    Assert.NotEqual(Guid.Empty, ticket.Id);
+    Assert.Equal(TicketStatus.Open, ticket.Status);
+}
+}

@@ -1,0 +1,47 @@
+@page
+@model HelpDesk.Web.Pages.Tickets.CreateModel
+
+@{
+    ViewData["Title"] = "New support ticket";
+}
+
+<div class="container py-4" style="max-width: 720px;">
+    <h1>New support ticket</h1>
+    <p class="text-muted">Describe the issue so the IT team can review it.</p>
+
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Subject" class="form-label"></label>
+            <input asp-for="Input.Subject" class="form-control" />
+            <span asp-validation-for="Input.Subject" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Description" class="form-label"></label>
+            <textarea asp-for="Input.Description"
+                      class="form-control"
+                      rows="5"></textarea>
+            <span asp-validation-for="Input.Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Category" class="form-label"></label>
+            <select asp-for="Input.Category" class="form-select">
+                <option value="">Select a category</option>
+                <option value="Network">Network</option>
+                <option value="Account">Account</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Software">Software</option>
+            </select>
+            <span asp-validation-for="Input.Category" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create ticket</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

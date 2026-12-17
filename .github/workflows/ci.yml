@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build
+        run: dotnet build HelpDesk.Tests/HelpDesk.Tests.csproj --configuration Release
+
+      - name: Test
+        run: dotnet test HelpDesk.Tests/HelpDesk.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=results.trx" --results-directory HelpDesk.Tests/TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: HelpDesk.Tests/TestResults/*.trx
+          if-no-files-found: ignore
