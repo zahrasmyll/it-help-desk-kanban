@@ -10,7 +10,7 @@ public enum TicketStatus
 
 public sealed class Ticket
 {
-    public static readonly string[] Categories =
+    private static readonly string[] AllowedCategories =
     {
         "Network",
         "Account",
@@ -44,7 +44,7 @@ public sealed class Ticket
         if (string.IsNullOrWhiteSpace(subject))
             throw new ArgumentException("Subject is required.", nameof(subject));
 
-        if (Array.IndexOf(Categories, category) < 0)
+        if (Array.IndexOf(AllowedCategories, category) < 0)
             throw new ArgumentException(
                 "Category must be one of: Network, Account, Hardware, Software.",
                 nameof(category));
