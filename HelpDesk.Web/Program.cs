@@ -5,9 +5,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
 
-var databasePath = Path.Combine(
-    builder.Environment.ContentRootPath,
-    "helpdesk.db");
+var databasePath = DatabasePath.Resolve(
+    builder.Configuration,
+    builder.Environment.ContentRootPath);
 
 builder.Services.AddDbContext<HelpDeskDbContext>(options =>
     options.UseSqlite($"Data Source={databasePath}"));
