@@ -1,0 +1,69 @@
+name: HD-07 verification
+on:
+  push:
+    branches: ["feature/HD-07-ticket-assignment"]
+    paths: [".github/workflows/hd07-evidence.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - name: Run full xUnit suite and collect Coverlet data
+        run: |
+          dotnet test HelpDesk.Tests/HelpDesk.Tests.csproj -c Release --collect "XPlat Code Coverage" --results-directory "$RUNNER_TEMP/hd07" --logger "trx;LogFileName=assignment.trx"
+          python3 - <<'PY'
+          import os, pathlib, xml.etree.ElementTree as ET
+          reports = sorted((pathlib.Path(os.environ["RUNNER_TEMP"]) / "hd07").rglob("coverage.cobertura.xml"))
+          print("Coverage files including TRX attachments:", len(reports))
+          report = min(reports, key=lambda path: len(path.parts))
+          root = ET.parse(report).getroot()
+          print("Reported assembly lines:", root.get("lines-covered"), "/", root.get("lines-valid"))
+          for c in root.findall(".//class"):
+              if c.get("name") == "HelpDesk.Web.Domain.Ticket":
+                  lines = c.findall("./lines/line")
+                  hits = sum(int(line.get("hits")) > 0 for line in lines)
+                  print(f"Core Ticket lines: {hits}/{len(lines)} ({hits/len(lines):.2%})")
+                  print("Core Ticket branch rate:", c.get("branch-rate"))
+                  break
+          else:
+              raise RuntimeError("Missing Ticket coverage")
+          PY
+      - name: Run a controlled negative check in an isolated archive
+        run: |
+          copy=$(mktemp -d)
+          git archive HEAD HelpDesk.Web HelpDesk.Tests | tar -x -C "$copy"
+          cd "$copy"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('HelpDesk.Web/Domain/Ticket.cs')
+          text = p.read_text()
+          start = text.index('        if (!CanAssign)')
+          end = text.index('        if (string.IsNullOrWhiteSpace(staffName))', start)
+          assert 'Only open tickets' in text[start:end]
+          p.write_text(text[:start] + text[end:])
+          PY
+          dotnet build HelpDesk.Tests/HelpDesk.Tests.csproj -c Release
+          if dotnet test HelpDesk.Tests/HelpDesk.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~Assign_ClosedTicket_RejectsDirectPostAndKeepsAssignment" > "$RUNNER_TEMP/hd07/controlled-failure.txt" 2>&1; then
+            echo "Unexpected pass in isolated copy"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/hd07/controlled-failure.txt"
+          grep -Eq 'Actual: +Found' "$RUNNER_TEMP/hd07/controlled-failure.txt"
+          grep -Eq 'Failed: +1,' "$RUNNER_TEMP/hd07/controlled-failure.txt"
+      - name: Verify original implementation without the injected fault
+        run: |
+          git diff --exit-code
+          dotnet test HelpDesk.Tests/HelpDesk.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~Assign_ClosedTicket_RejectsDirectPostAndKeepsAssignment"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: HD-07-coverage-and-fault-check
+          path: ${{ runner.temp }}/hd07

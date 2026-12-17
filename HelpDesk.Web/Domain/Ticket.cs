@@ -20,12 +20,18 @@ public sealed partial class Ticket
         "Software"
     };
 
+    public static IReadOnlyList<string> Categories { get; } =
+        Array.AsReadOnly(AllowedCategories);
+
     public Guid Id { get; private set; }
     public TicketStatus Status { get; private set; }
 
     public string Subject { get; private set; } = string.Empty;
     public string Description { get; private set; } = string.Empty;
     public string Category { get; private set; } = string.Empty;
+
+    public string? AssignedStaff { get; private set; }
+    public bool CanAssign => Status == TicketStatus.Open;
 
     private Ticket() { }
 
@@ -36,6 +42,17 @@ public sealed partial class Ticket
         Subject = subject;
         Description = description;
         Category = category;
+    }
+
+    public void AssignTo(string? staffName)
+    {
+        if (!CanAssign)
+            throw new InvalidOperationException("Only open tickets can be assigned.");
+
+        if (string.IsNullOrWhiteSpace(staffName))
+            throw new ArgumentException("Staff name is required.", nameof(staffName));
+
+        AssignedStaff = staffName;
     }
 
     public static Ticket Create(

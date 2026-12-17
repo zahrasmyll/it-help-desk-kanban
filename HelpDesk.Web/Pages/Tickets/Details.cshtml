@@ -27,9 +27,25 @@
 
                 <dt class="col-sm-3">Status</dt>
                 <dd class="col-sm-9">@ticket.Status</dd>
+
+                <dt class="col-sm-3">Assigned staff</dt>
+                <dd class="col-sm-9">@(ticket.AssignedStaff ?? "Unassigned")</dd>
             </dl>
         </div>
     </div>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mt-3" role="alert"></div>
+    @if (ticket.CanAssign)
+    {
+        <form method="post" asp-page-handler="Assign" asp-route-id="@ticket.Id" class="mt-3">
+            <label asp-for="StaffName" class="form-label">Staff name</label>
+            <div class="input-group">
+                <input asp-for="StaffName" class="form-control" aria-describedby="staff-error" required />
+                <button type="submit" class="btn btn-primary">Assign ticket</button>
+            </div>
+            <span asp-validation-for="StaffName" id="staff-error" class="text-danger"></span>
+        </form>
+    }
 
     <a asp-page="./Create" class="btn btn-outline-primary mt-3">
         Create another ticket
