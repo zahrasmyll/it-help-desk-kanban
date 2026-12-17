@@ -5,10 +5,12 @@ namespace HelpDesk.Web.Domain;
 public enum TicketStatus
 {
     Open,
-    Closed
+    Closed,
+    InProgress,
+    Resolved
 }
 
-public sealed class Ticket
+public sealed partial class Ticket
 {
     private static readonly string[] AllowedCategories =
     {
@@ -39,7 +41,8 @@ public sealed class Ticket
     public static Ticket Create(
         string subject,
         string description,
-        string category)
+        string category,
+        DateTimeOffset? createdUtc = null)
     {
         if (string.IsNullOrWhiteSpace(subject))
             throw new ArgumentException("Subject is required.", nameof(subject));
