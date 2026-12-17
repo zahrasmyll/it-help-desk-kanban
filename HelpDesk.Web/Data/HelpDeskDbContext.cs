@@ -12,6 +12,22 @@ public sealed class HelpDeskDbContext : DbContext
 
     public DbSet<Ticket> Tickets => Set<Ticket>();
 
+    public void InitializeSchema()
+    {
+        if (Database.EnsureCreated())
+            return;
+
+        // EnsureCreated only initializes new databases. Keep tickets from HD-05/06.
+        using var transaction = Database.BeginTransaction();
+        var hasStaffColumn = Database.SqlQueryRaw<int>(
+            "SELECT 1 AS Value FROM pragma_table_info('Tickets') WHERE name = 'AssignedStaff'")
+            .Any();
+        if (!hasStaffColumn)
+            Database.ExecuteSqlRaw("ALTER TABLE Tickets ADD COLUMN AssignedStaff TEXT NULL");
+
+        transaction.Commit();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Ticket>(entity =>
@@ -19,6 +35,7 @@ public sealed class HelpDeskDbContext : DbContext
             entity.HasKey(ticket => ticket.Id);
             entity.Property(ticket => ticket.Status)
                 .HasConversion<string>()
+                .IsConcurrencyToken()
                 .IsRequired();
 
             entity.Property(ticket => ticket.Subject)
