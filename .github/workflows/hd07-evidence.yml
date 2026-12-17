@@ -21,7 +21,9 @@ jobs:
           dotnet test HelpDesk.Tests/HelpDesk.Tests.csproj -c Release --collect "XPlat Code Coverage" --results-directory "$RUNNER_TEMP/hd07" --logger "trx;LogFileName=assignment.trx"
           python3 - <<'PY'
           import os, pathlib, xml.etree.ElementTree as ET
-          report, = (pathlib.Path(os.environ["RUNNER_TEMP"]) / "hd07").rglob("coverage.cobertura.xml")
+          reports = sorted((pathlib.Path(os.environ["RUNNER_TEMP"]) / "hd07").rglob("coverage.cobertura.xml"))
+          print("Coverage files including TRX attachments:", len(reports))
+          report = min(reports, key=lambda path: len(path.parts))
           root = ET.parse(report).getroot()
           print("Reported assembly lines:", root.get("lines-covered"), "/", root.get("lines-valid"))
           for c in root.findall(".//class"):
