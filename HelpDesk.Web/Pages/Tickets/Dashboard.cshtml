@@ -1,0 +1,101 @@
+@page
+@model HelpDesk.Web.Pages.Tickets.DashboardModel
+@using HelpDesk.Web.Domain
+
+@{
+    ViewData["Title"] = "Ticket dashboard";
+}
+
+<div class="container py-4">
+    <h1>Ticket dashboard</h1>
+
+    <div class="row g-3 my-3">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">By status</h2>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            @foreach (var item in Model.StatusCounts)
+                            {
+                                <tr>
+                                    <td>@item.Key</td>
+                                    <td class="text-end fw-bold">@item.Value</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">By category</h2>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            @foreach (var item in Model.CategoryCounts)
+                            {
+                                <tr>
+                                    <td>@item.Key</td>
+                                    <td class="text-end fw-bold">@item.Value</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-auto">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select"
+                    asp-items="Html.GetEnumSelectList<TicketStatus>()">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <label asp-for="Category" class="form-label"></label>
+            <select asp-for="Category" class="form-select"
+                    asp-items="@(new SelectList(Ticket.Categories))">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a asp-page="./Dashboard" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </form>
+
+    @if (Model.Tickets.Count == 0)
+    {
+        <p class="text-muted">No tickets match the selected filters.</p>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ticket in Model.Tickets)
+                {
+                    <tr>
+                        <td>@ticket.Subject</td>
+                        <td>@ticket.Category</td>
+                        <td>@ticket.Status</td>
+                        <td><a asp-page="./Details" asp-route-id="@ticket.Id">Details</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
