@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using HelpDesk.Web.Domain;
+using HelpDesk.Web.Pages.Tickets;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace HelpDesk.Tests;
@@ -82,15 +84,86 @@ public sealed class TicketAssignmentPageTests : IDisposable
         Assert.Null(ticket.AssignedStaff);
     }
 
-    private async Task<HttpResponseMessage> PostAssignment(Guid target, string name)
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Assign_BlankName_ShowsErrorAndKeepsTheSavedName(string name)
     {
-        // Take a genuine antiforgery token from an open ticket, even for a stale URL.
+        using (var db = _database.CreateContext())
+        {
+            db.Tickets.Single().AssignTo("Ece Demir");
+            db.SaveChanges();
+        }
+
+        using var response = await PostAssignment(_id, name);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Staff name is required.", html);
+        Assert.Contains("Ece Demir", html);
+        CheckOriginalTicket(TicketStatus.Open, "Ece Demir");
+    }
+
+    [Fact]
+    public async Task Assign_ClosedTicket_RejectsDirectPostAndKeepsAssignment()
+    {
+        // The form can be submitted after someone else closes the ticket.
+        var token = await ReadToken();
+        using (var db = _database.CreateContext())
+        {
+            var ticket = db.Tickets.Single();
+            ticket.AssignTo("Ece Demir");
+            db.Entry(ticket).Property(t => t.Status).CurrentValue = TicketStatus.Closed;
+            db.SaveChanges();
+        }
+
+        using var result = await PostAssignment(_id, "Ada Kaya", token);
+        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        var html = await result.Content.ReadAsStringAsync();
+        Assert.Contains("Only open tickets can be assigned.", html);
+        Assert.DoesNotContain("name=\"StaffName\"", html);
+        CheckOriginalTicket(TicketStatus.Closed, "Ece Demir");
+    }
+
+    [Fact]
+    public async Task Assign_ClosedAfterLookup_DoesNotSaveAStaleAssignment()
+    {
+        using var first = _database.CreateContext();
+        await first.Tickets.FindAsync(_id);
+        using (var second = _database.CreateContext())
+        {
+            var ticket = second.Tickets.Single();
+            second.Entry(ticket).Property(t => t.Status).CurrentValue = TicketStatus.Closed;
+            second.SaveChanges();
+        }
+
+        var page = new DetailsModel(first) { StaffName = "Ada Kaya" };
+        Assert.IsType<PageResult>(await page.OnPostAssignAsync(_id));
+        Assert.False(page.ModelState.IsValid);
+        Assert.Equal(TicketStatus.Closed, page.SupportTicket!.Status);
+        CheckOriginalTicket(TicketStatus.Closed, null);
+    }
+
+    private void CheckOriginalTicket(TicketStatus status, string? staff)
+    {
+        using var db = _database.CreateContext();
+        var saved = Assert.Single(db.Tickets);
+        Assert.Equal((_id, status, staff, "Wi-Fi", "No signal", "Network"),
+            (saved.Id, saved.Status, saved.AssignedStaff, saved.Subject, saved.Description, saved.Category));
+    }
+
+    private async Task<string> ReadToken()
+    {
         var html = await _client.GetStringAsync($"/Tickets/Details/{_id}");
         var token = Regex.Match(html, @"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""");
         Assert.True(token.Success, "Expected a protected assignment form on the ticket details page.");
+        return WebUtility.HtmlDecode(token.Groups[1].Value);
+    }
+
+    private async Task<HttpResponseMessage> PostAssignment(Guid target, string name, string? token = null)
+    {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["__RequestVerificationToken"] = WebUtility.HtmlDecode(token.Groups[1].Value),
+            ["__RequestVerificationToken"] = token ?? await ReadToken(),
             ["StaffName"] = name
         });
         return await _client.PostAsync($"/Tickets/Details/{target}?handler=Assign", form);
