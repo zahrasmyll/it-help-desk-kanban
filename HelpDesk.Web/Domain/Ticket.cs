@@ -38,6 +38,11 @@ public sealed class Ticket
         Category = category;
     }
 
+    public void AssignTo(string? staffName)
+    {
+        AssignedStaff = staffName;
+    }
+
     public static Ticket Create(
         string subject,
         string description,

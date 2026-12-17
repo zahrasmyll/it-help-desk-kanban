@@ -18,6 +18,20 @@ public class DetailsModel : PageModel
 
     public Ticket? SupportTicket { get; private set; }
 
+    [BindProperty]
+    public string? StaffName { get; set; }
+
+    public async Task<IActionResult> OnPostAssignAsync([FromRoute] Guid id)
+    {
+        var ticket = await _db.Tickets.FindAsync(id);
+        if (ticket is null)
+            return NotFound();
+
+        ticket.AssignTo(StaffName);
+        await _db.SaveChangesAsync();
+        return RedirectToPage("./Details", new { id });
+    }
+
     public async Task<IActionResult> OnGetAsync(Guid id)
     {
         SupportTicket = await _db.Tickets
