@@ -75,4 +75,34 @@ public async Task WhitespaceSubject_DoesNotCreateTicket()
     Assert.False(page.ModelState.IsValid);
     Assert.Equal(0, await db.Tickets.CountAsync());
 }
+
+    [Fact]
+    public async Task InvalidCategory_ShowsErrorAndDoesNotCreateTicket()
+    {
+        using var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+
+        var options = new DbContextOptionsBuilder<HelpDeskDbContext>()
+            .UseSqlite(connection)
+            .Options;
+
+        await using var db = new HelpDeskDbContext(options);
+        await db.Database.EnsureCreatedAsync();
+
+        var page = new CreateModel(db)
+        {
+            Input = new CreateModel.TicketForm
+            {
+                Subject = "Wi-Fi issue",
+                Description = "Cannot connect to Wi-Fi",
+                Category = "Printer"
+            }
+        };
+
+        var result = await page.OnPostAsync();
+
+        Assert.IsType<Microsoft.AspNetCore.Mvc.RazorPages.PageResult>(result);
+        Assert.True(page.ModelState.ContainsKey("Input.Category"));
+        Assert.Equal(0, await db.Tickets.CountAsync());
+    }
 }
