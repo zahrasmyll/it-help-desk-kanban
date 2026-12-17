@@ -35,6 +35,7 @@ public sealed class HelpDeskDbContext : DbContext
             entity.HasKey(ticket => ticket.Id);
             entity.Property(ticket => ticket.Status)
                 .HasConversion<string>()
+                .IsConcurrencyToken()
                 .IsRequired();
 
             entity.Property(ticket => ticket.Subject)

@@ -27,8 +27,35 @@ public class DetailsModel : PageModel
         if (ticket is null)
             return NotFound();
 
-        ticket.AssignTo(StaffName);
-        await _db.SaveChangesAsync();
+        SupportTicket = ticket;
+        if (!ModelState.IsValid)
+            return Page();
+
+        try
+        {
+            ticket.AssignTo(StaffName);
+        }
+        catch (ArgumentException ex) when (ex.ParamName == "staffName")
+        {
+            ModelState.AddModelError(nameof(StaffName), "Staff name is required.");
+            return Page();
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return Page();
+        }
+
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            ModelState.AddModelError(string.Empty, "The ticket changed. Check its current status.");
+            return await OnGetAsync(id);
+        }
+
         return RedirectToPage("./Details", new { id });
     }
 

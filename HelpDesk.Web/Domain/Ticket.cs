@@ -26,6 +26,7 @@ public sealed class Ticket
     public string Category { get; private set; } = string.Empty;
 
     public string? AssignedStaff { get; private set; }
+    public bool CanAssign => Status == TicketStatus.Open;
 
     private Ticket() { }
 
@@ -40,6 +41,12 @@ public sealed class Ticket
 
     public void AssignTo(string? staffName)
     {
+        if (!CanAssign)
+            throw new InvalidOperationException("Only open tickets can be assigned.");
+
+        if (string.IsNullOrWhiteSpace(staffName))
+            throw new ArgumentException("Staff name is required.", nameof(staffName));
+
         AssignedStaff = staffName;
     }
 
