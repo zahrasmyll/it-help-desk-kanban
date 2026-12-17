@@ -28,6 +28,18 @@ public class TicketTests
         Assert.Equal("category", error.ParamName);
     }
 
+    [Theory]
+    [InlineData("Network")]
+    [InlineData("Account")]
+    [InlineData("Hardware")]
+    [InlineData("Software")]
+    public void Create_AcceptsEachValidCategory(string category)
+    {
+        var ticket = Ticket.Create("Wi-Fi issue", "Cannot connect to Wi-Fi", category);
+
+        Assert.Equal(category, ticket.Category);
+    }
+
     [Fact]
     public void Create_WithValidDetails_StoresTicketData()
     {
