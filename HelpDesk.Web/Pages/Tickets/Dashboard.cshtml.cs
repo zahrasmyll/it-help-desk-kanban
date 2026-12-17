@@ -1,5 +1,6 @@
 using HelpDesk.Web.Data;
 using HelpDesk.Web.Domain;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,8 +23,10 @@ public class DashboardModel : PageModel
 
     public IReadOnlyList<Ticket> Tickets { get; private set; } = new List<Ticket>();
 
+    [BindProperty(SupportsGet = true)]
     public TicketStatus? Status { get; set; }
 
+    [BindProperty(SupportsGet = true)]
     public string? Category { get; set; }
 
     public async Task OnGetAsync()
@@ -41,5 +44,11 @@ public class DashboardModel : PageModel
             .ToDictionary(
                 category => category,
                 category => tickets.Count(ticket => ticket.Category == category));
+
+        Tickets = tickets
+            .Where(ticket => Status is null || ticket.Status == Status)
+            .Where(ticket => string.IsNullOrEmpty(Category) || ticket.Category == Category)
+            .OrderBy(ticket => ticket.Subject)
+            .ToList();
     }
 }
