@@ -18,6 +18,9 @@ public sealed class Ticket
         "Software"
     };
 
+    public static IReadOnlyList<string> Categories { get; } =
+        Array.AsReadOnly(AllowedCategories);
+
     public Guid Id { get; private set; }
     public TicketStatus Status { get; private set; }
 
