@@ -59,4 +59,56 @@ public class DashboardPageTests
         Assert.Equal(0, page.CategoryCounts["Account"]);
         Assert.Equal(0, page.CategoryCounts["Software"]);
     }
+
+    [Fact]
+    public async Task Dashboard_WithoutFilter_ListsAllTickets()
+    {
+        var (connection, db) = await CreateDatabaseAsync();
+        using var _ = connection;
+        await using var __ = db;
+
+        var page = new DashboardModel(db);
+        await page.OnGetAsync();
+
+        Assert.Equal(3, page.Tickets.Count);
+    }
+
+    [Fact]
+    public async Task Dashboard_FiltersByCategory()
+    {
+        var (connection, db) = await CreateDatabaseAsync();
+        using var _ = connection;
+        await using var __ = db;
+
+        var page = new DashboardModel(db) { Category = "Network" };
+        await page.OnGetAsync();
+
+        Assert.Equal(2, page.Tickets.Count);
+        Assert.All(page.Tickets, ticket => Assert.Equal("Network", ticket.Category));
+    }
+
+    [Fact]
+    public async Task Dashboard_FiltersByStatusAndCategory()
+    {
+        var (connection, db) = await CreateDatabaseAsync();
+        using var _ = connection;
+        await using var __ = db;
+
+        var closedNetwork = new DashboardModel(db)
+        {
+            Status = TicketStatus.Closed,
+            Category = "Network"
+        };
+        await closedNetwork.OnGetAsync();
+
+        var openHardware = new DashboardModel(db)
+        {
+            Status = TicketStatus.Open,
+            Category = "Hardware"
+        };
+        await openHardware.OnGetAsync();
+
+        Assert.Empty(closedNetwork.Tickets);
+        Assert.Single(openHardware.Tickets);
+    }
 }

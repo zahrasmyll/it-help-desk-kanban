@@ -20,6 +20,12 @@ public class DashboardModel : PageModel
     public IReadOnlyDictionary<string, int> CategoryCounts { get; private set; } =
         new Dictionary<string, int>();
 
+    public IReadOnlyList<Ticket> Tickets { get; private set; } = new List<Ticket>();
+
+    public TicketStatus? Status { get; set; }
+
+    public string? Category { get; set; }
+
     public async Task OnGetAsync()
     {
         var tickets = await _db.Tickets
