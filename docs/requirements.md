@@ -21,6 +21,9 @@ The current increment lets a requester create a support ticket and view it using
 | SR-06 | System / Functional | When the form is submitted with an invalid category, the system shall show an error for the category field and store nothing. | Team decision (HD-06, issue #3) | Must | Draft | Page-handler test |
 | SR-07 | System / Functional | The dashboard shall show the number of tickets for every status and every allowed category, including those with zero tickets. | Team decision (HD-09, issue #5) | Must | Draft | Page-handler tests |
 | SR-08 | System / Functional | The dashboard shall list tickets (subject, category, status, link to details) and filter them by status and/or category; with no filter it shall list all tickets. | Team decision (HD-09, issue #5) | Must | Draft | Page-handler tests and manual check |
+| SR-09 | System / Functional | A ticket shall have an optional assigned staff member; existing databases shall be upgraded in place without losing tickets, and a new database shall also work. | Team decision (HD-07, issue #7) | Must | Draft | SQLite schema tests |
+| SR-10 | System / Functional | Staff shall be able to assign a nonblank staff name to an open ticket from its details page; the name shall be shown on a fresh request, and a missing ticket shall return not found. | Team decision (HD-07, issue #7) | Must | Draft | Page-handler and SQLite tests |
+| SR-11 | System / Functional | The system shall reject empty or whitespace-only names and any assignment to a closed ticket, leaving the stored ticket unchanged. | Team decision (HD-07, issue #7) | Must | Draft | Unit and page-handler tests |
 
 ## Acceptance scenario
 
