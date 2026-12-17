@@ -25,6 +25,8 @@ public sealed class Ticket
     public string Description { get; private set; } = string.Empty;
     public string Category { get; private set; } = string.Empty;
 
+    public string? AssignedStaff { get; private set; }
+
     private Ticket() { }
 
     private Ticket(string subject, string description, string category)
