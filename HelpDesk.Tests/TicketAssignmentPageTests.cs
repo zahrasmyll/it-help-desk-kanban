@@ -13,6 +13,7 @@ public sealed class TicketAssignmentPageTests : IDisposable
     private readonly WebApplicationFactory<Ticket> _app;
     private readonly HttpClient _client;
     private readonly Guid _id;
+    private string DetailsUrl => $"/Tickets/Details/{_id}";
 
     public TicketAssignmentPageTests()
     {
@@ -40,14 +41,13 @@ public sealed class TicketAssignmentPageTests : IDisposable
             db.SaveChanges();
         }
 
-        var details = $"/Tickets/Details/{_id}";
-        var before = await _client.GetStringAsync(details);
+        var before = await _client.GetStringAsync(DetailsUrl);
         Assert.Contains("Unassigned", before);
         Assert.Contains("name=\"StaffName\"", before);
 
-        using var response = await PostAssignment(_id, "Ada Kaya");
+        using var response = await PostAssignment(_id, "Ada Kaya", ExtractToken(before));
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal(details, response.Headers.Location?.OriginalString);
+        Assert.Equal(DetailsUrl, response.Headers.Location?.OriginalString);
 
         // All requests and contexts use separate connections to the same SQLite file.
         using (var connection = _database.OpenConnection())
@@ -58,7 +58,7 @@ public sealed class TicketAssignmentPageTests : IDisposable
             Assert.Equal("Ada Kaya", command.ExecuteScalar());
         }
 
-        var html = await _client.GetStringAsync(details);
+        var html = await _client.GetStringAsync(DetailsUrl);
         Assert.Contains("Assigned staff", html);
         Assert.Contains("Ada Kaya", html);
         Assert.Contains("Wi-Fi", html);
@@ -78,10 +78,7 @@ public sealed class TicketAssignmentPageTests : IDisposable
         using var result = await PostAssignment(Guid.NewGuid(), "Ada Kaya");
         Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
 
-        using var db = _database.CreateContext();
-        var ticket = Assert.Single(db.Tickets);
-        Assert.Equal(_id, ticket.Id);
-        Assert.Null(ticket.AssignedStaff);
+        CheckOriginalTicket(TicketStatus.Open, null);
     }
 
     [Theory]
@@ -107,14 +104,8 @@ public sealed class TicketAssignmentPageTests : IDisposable
     public async Task Assign_ClosedTicket_RejectsDirectPostAndKeepsAssignment()
     {
         // The form can be submitted after someone else closes the ticket.
-        var token = await ReadToken();
-        using (var db = _database.CreateContext())
-        {
-            var ticket = db.Tickets.Single();
-            ticket.AssignTo("Ece Demir");
-            db.Entry(ticket).Property(t => t.Status).CurrentValue = TicketStatus.Closed;
-            db.SaveChanges();
-        }
+        var token = ExtractToken(await _client.GetStringAsync(DetailsUrl));
+        CloseFromAnotherRequest("Ece Demir");
 
         using var result = await PostAssignment(_id, "Ada Kaya", token);
         Assert.Equal(HttpStatusCode.OK, result.StatusCode);
@@ -129,18 +120,25 @@ public sealed class TicketAssignmentPageTests : IDisposable
     {
         using var first = _database.CreateContext();
         await first.Tickets.FindAsync(_id);
-        using (var second = _database.CreateContext())
-        {
-            var ticket = second.Tickets.Single();
-            second.Entry(ticket).Property(t => t.Status).CurrentValue = TicketStatus.Closed;
-            second.SaveChanges();
-        }
+        CloseFromAnotherRequest();
 
         var page = new DetailsModel(first) { StaffName = "Ada Kaya" };
         Assert.IsType<PageResult>(await page.OnPostAssignAsync(_id));
         Assert.False(page.ModelState.IsValid);
         Assert.Equal(TicketStatus.Closed, page.SupportTicket!.Status);
         CheckOriginalTicket(TicketStatus.Closed, null);
+    }
+
+    private void CloseFromAnotherRequest(string? assignee = null)
+    {
+        using var db = _database.CreateContext();
+        var ticket = db.Tickets.Single();
+        if (assignee is not null)
+            ticket.AssignTo(assignee);
+
+        // Seed the persisted state without implementing HD-08 transitions here.
+        db.Entry(ticket).Property(t => t.Status).CurrentValue = TicketStatus.Closed;
+        db.SaveChanges();
     }
 
     private void CheckOriginalTicket(TicketStatus status, string? staff)
@@ -151,9 +149,8 @@ public sealed class TicketAssignmentPageTests : IDisposable
             (saved.Id, saved.Status, saved.AssignedStaff, saved.Subject, saved.Description, saved.Category));
     }
 
-    private async Task<string> ReadToken()
+    private static string ExtractToken(string html)
     {
-        var html = await _client.GetStringAsync($"/Tickets/Details/{_id}");
         var token = Regex.Match(html, @"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""");
         Assert.True(token.Success, "Expected a protected assignment form on the ticket details page.");
         return WebUtility.HtmlDecode(token.Groups[1].Value);
@@ -163,7 +160,7 @@ public sealed class TicketAssignmentPageTests : IDisposable
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["__RequestVerificationToken"] = token ?? await ReadToken(),
+            ["__RequestVerificationToken"] = token ?? ExtractToken(await _client.GetStringAsync(DetailsUrl)),
             ["StaffName"] = name
         });
         return await _client.PostAsync($"/Tickets/Details/{target}?handler=Assign", form);

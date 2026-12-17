@@ -13,7 +13,7 @@ public class TicketSchemaTests
     }
 
     [Fact]
-    public void ExistingDatabase_UpgradesTwiceWithoutLosingTickets()
+    public void ExistingDatabase_UpgradeAndRestartPreserveTicketAndAssignment()
     {
         using var database = new TicketTestDatabase();
         var id = Guid.NewGuid();
@@ -33,11 +33,20 @@ public class TicketSchemaTests
         }
 
         CheckStartup(database);
+        using (var upgraded = database.CreateContext())
+        {
+            var existing = Assert.Single(upgraded.Tickets);
+            Assert.Null(existing.AssignedStaff);
+            existing.AssignTo("Ada Kaya");
+            upgraded.SaveChanges();
+        }
+
         CheckStartup(database);
 
         using var db = database.CreateContext();
         var ticket = Assert.Single(db.Tickets);
         Assert.Equal(id, ticket.Id);
+        Assert.Equal("Ada Kaya", ticket.AssignedStaff);
         Assert.Equal(TicketStatus.Open, ticket.Status);
         Assert.Equal("Wi-Fi", ticket.Subject);
         Assert.Equal("No signal", ticket.Description);
