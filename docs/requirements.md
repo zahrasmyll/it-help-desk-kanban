@@ -17,6 +17,8 @@ The current increment lets a requester create a support ticket and view it using
 | SR-02 | System / Functional | The system shall store the subject, description, and category of a valid ticket. | Team assumption | Must | Draft | Unit and SQLite integration tests |
 | SR-03 | System / Functional | A new ticket shall receive a nonempty ID and start in Open status. | Team assumption | Must | Draft | Unit test |
 | SR-04 | System / Functional | The system shall save a valid ticket and retrieve it by ID after an application restart. | Team assumption | Must | Draft | SQLite integration test and manual restart check |
+| SR-05 | System / Functional | The system shall accept only the categories Network, Account, Hardware and Software (case-sensitive) and reject any other value without creating a ticket. | Team decision (HD-06, issue #3) | Must | Draft | Unit tests |
+| SR-06 | System / Functional | When the form is submitted with an invalid category, the system shall show an error for the category field and store nothing. | Team decision (HD-06, issue #3) | Must | Draft | Page-handler test |
 
 ## Acceptance scenario
 

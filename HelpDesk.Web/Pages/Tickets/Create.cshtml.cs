@@ -41,6 +41,11 @@ public class CreateModel : PageModel
             ModelState.AddModelError("Input.Subject", ex.Message);
             return Page();
         }
+        catch (ArgumentException ex) when (ex.ParamName == "category")
+        {
+            ModelState.AddModelError("Input.Category", ex.Message);
+            return Page();
+        }
 
         _db.Tickets.Add(ticket);
         await _db.SaveChangesAsync();
