@@ -52,6 +52,9 @@ public sealed partial class Ticket
                 "Category must be one of: Network, Account, Hardware, Software.",
                 nameof(category));
 
-        return new Ticket(subject, description, category);
+        var ticket = new Ticket(subject, description, category);
+        var created = (createdUtc ?? DateTimeOffset.UtcNow).ToUniversalTime();
+        ticket._history.Add(new TicketEvent(0, TicketStatus.Open, created, null));
+        return ticket;
     }
 }
