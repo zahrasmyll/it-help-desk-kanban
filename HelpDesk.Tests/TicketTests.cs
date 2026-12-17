@@ -15,6 +15,19 @@ public class TicketTests
             Ticket.Create(subject, "Cannot connect to Wi-Fi", "Network"));
     }
 
+    [Theory]
+    [InlineData("Printer")]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("network")]
+    public void Create_RejectsInvalidCategory(string category)
+    {
+        var error = Assert.Throws<ArgumentException>(() =>
+            Ticket.Create("Wi-Fi issue", "Cannot connect to Wi-Fi", category));
+
+        Assert.Equal("category", error.ParamName);
+    }
+
     [Fact]
     public void Create_WithValidDetails_StoresTicketData()
     {
