@@ -65,6 +65,14 @@ Each entry is a real defect found in this repository, its CI history or a pull r
 - **Correction:** 2076eb4 uses `ResponseDueUtc`. Checked manually through HTTP (High ticket due 4 hours after creation, Low 72 hours).
 - **Lesson:** after a rule change, search for every use of the old constant. Razor views are not covered by the page-handler tests.
 
+## DF-07 · Domain accepted an undefined priority on change
+
+- **Found:** self-review of the HD-11 diff before opening the pull request.
+- **Symptom:** `ChangePriority((TicketPriority)99, Staff)` succeeded. Only the details page handler rejected undefined values, so SR-16 was not enforced by the domain itself.
+- **Root cause:** validation was added to `Ticket.Create` and to the handler, but not to the second entry point that sets `Priority`.
+- **Fix and regression test:** Red 0bdefed (`UndefinedPriorityIsRejectedOnChange`, 1 failed), Green 21161b4 (88 passed).
+- **Lesson:** every method that writes a validated field needs the same check; review each entry point, not only the form.
+
 ## Controlled diagnostic exercises (not defects)
 
 | Exercise | Revision | Result |
