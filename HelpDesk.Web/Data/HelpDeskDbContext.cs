@@ -33,9 +33,13 @@ public sealed class HelpDeskDbContext : DbContext
         modelBuilder.Entity<Ticket>(entity =>
         {
             entity.HasKey(ticket => ticket.Id);
-            // No EF default value: Low is the enum's zero value and would be replaced by it.
+            // The database default lets the previous release insert tickets after a rollback.
+            // The sentinel makes EF always send the value: Low is the enum's zero value and
+            // would otherwise be treated as "not set" and replaced by the default.
             entity.Property(ticket => ticket.Priority)
                 .HasConversion<string>()
+                .HasDefaultValueSql("'Medium'")
+                .HasSentinel((TicketPriority)(-1))
                 .IsRequired();
             entity.Property(ticket => ticket.Status)
                 .HasConversion<string>()
