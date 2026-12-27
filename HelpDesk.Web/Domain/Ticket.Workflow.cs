@@ -10,6 +10,9 @@ public sealed partial class Ticket
     public static readonly TimeSpan ResponseLimit = TimeSpan.FromHours(24);
     public static readonly TimeSpan ReopenWindow = TimeSpan.FromHours(48);
     public const int ReopenLimit = 2;
+
+    // HD-11 Red: every priority still uses the original 24-hour limit.
+    public static TimeSpan ResponseLimitFor(TicketPriority priority) => ResponseLimit;
     private readonly List<TicketEvent> _history = [];
 
     public IReadOnlyList<TicketEvent> History => _history.OrderBy(e => e.Step).ToArray();
@@ -25,7 +28,7 @@ public sealed partial class Ticket
     public ResponseState ResponseAt(DateTimeOffset now)
     {
         if (CreatedUtc is not { } created) return ResponseState.Unknown;
-        var deadline = created + ResponseLimit;
+        var deadline = created + ResponseLimitFor(Priority);
         if (FirstResponseUtc is { } first)
             return first <= deadline ? ResponseState.OnTime : ResponseState.Late;
         return now <= deadline ? ResponseState.Pending : ResponseState.Overdue;

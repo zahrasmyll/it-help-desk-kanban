@@ -10,6 +10,13 @@ public enum TicketStatus
     Resolved
 }
 
+public enum TicketPriority
+{
+    Low,
+    Medium,
+    High
+}
+
 public sealed partial class Ticket
 {
     private static readonly string[] AllowedCategories =
@@ -29,6 +36,8 @@ public sealed partial class Ticket
     public string Subject { get; private set; } = string.Empty;
     public string Description { get; private set; } = string.Empty;
     public string Category { get; private set; } = string.Empty;
+
+    public TicketPriority Priority { get; private set; } = TicketPriority.Medium;
 
     public string? AssignedStaff { get; private set; }
     public bool CanAssign => Status == TicketStatus.Open;
@@ -59,7 +68,8 @@ public sealed partial class Ticket
         string subject,
         string description,
         string category,
-        DateTimeOffset? createdUtc = null)
+        DateTimeOffset? createdUtc = null,
+        TicketPriority priority = TicketPriority.Medium)
     {
         if (string.IsNullOrWhiteSpace(subject))
             throw new ArgumentException("Subject is required.", nameof(subject));
@@ -69,7 +79,7 @@ public sealed partial class Ticket
                 "Category must be one of: Network, Account, Hardware, Software.",
                 nameof(category));
 
-        var ticket = new Ticket(subject, description, category);
+        var ticket = new Ticket(subject, description, category) { Priority = priority };
         var created = (createdUtc ?? DateTimeOffset.UtcNow).ToUniversalTime();
         ticket._history.Add(new TicketEvent(0, TicketStatus.Open, created, null));
         return ticket;
