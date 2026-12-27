@@ -32,6 +32,46 @@ public class PriorityEscalationTests
         Assert.Equal(replied, ticket.ResponseAt(now.AddDays(5)));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StaffCanChangePriorityBeforeResolution(bool started)
+    {
+        var ticket = Create(TicketPriority.Low);
+        if (started)
+            ticket.Change(TicketStatus.InProgress, TicketRole.Staff, Start.AddHours(1));
+
+        ticket.ChangePriority(TicketPriority.High, TicketRole.Staff);
+
+        Assert.Equal(TicketPriority.High, ticket.Priority);
+    }
+
+    [Fact]
+    public void RequesterCannotChangePriority()
+    {
+        var ticket = Create(TicketPriority.Low);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            ticket.ChangePriority(TicketPriority.High, TicketRole.Requester));
+        Assert.Equal(TicketPriority.Low, ticket.Priority);
+    }
+
+    [Theory]
+    [InlineData(TicketStatus.Resolved)]
+    [InlineData(TicketStatus.Closed)]
+    public void PriorityIsFixedAfterResolution(TicketStatus status)
+    {
+        var ticket = Create(TicketPriority.Low);
+        ticket.Change(TicketStatus.InProgress, TicketRole.Staff, Start.AddHours(1));
+        ticket.Change(TicketStatus.Resolved, TicketRole.Staff, Start.AddHours(2), "Restarted router");
+        if (status == TicketStatus.Closed)
+            ticket.Change(TicketStatus.Closed, TicketRole.Staff, Start.AddHours(3));
+
+        Assert.Throws<InvalidOperationException>(() =>
+            ticket.ChangePriority(TicketPriority.High, TicketRole.Staff));
+        Assert.Equal(TicketPriority.Low, ticket.Priority);
+    }
+
     [Fact]
     public void NewTicketsDefaultToMediumPriority()
     {

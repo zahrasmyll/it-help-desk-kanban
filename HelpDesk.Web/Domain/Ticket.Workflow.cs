@@ -29,6 +29,9 @@ public sealed partial class Ticket
     public DateTimeOffset? ResolvedUtc => LastResolution?.AtUtc;
     public string? Resolution => LastResolution?.Resolution;
 
+    // HD-11 Red: no role or status check yet.
+    public void ChangePriority(TicketPriority next, TicketRole role) => Priority = next;
+
     public ResponseState ResponseAt(DateTimeOffset now)
     {
         if (CreatedUtc is not { } created) return ResponseState.Unknown;
