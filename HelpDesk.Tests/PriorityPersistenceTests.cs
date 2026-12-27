@@ -69,6 +69,28 @@ public class PriorityPersistenceTests
         Assert.Equal(TicketPriority.High, ticket.Priority);
     }
 
+    // HD-12 rollback: the previous release inserts tickets without a Priority value.
+    [Fact]
+    public void FreshDatabase_AcceptsTicketsWrittenByThePreviousRelease()
+    {
+        using var database = new TicketTestDatabase();
+        StartApp(database);
+        var id = Guid.NewGuid();
+        using (var connection = database.OpenConnection())
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = """
+                INSERT INTO Tickets (Id, Status, Subject, Description, Category, AssignedStaff)
+                VALUES ($id, 'Open', 'Wi-Fi', 'No signal', 'Network', NULL);
+                """;
+            command.Parameters.AddWithValue("$id", id);
+            command.ExecuteNonQuery();
+        }
+
+        using var db = database.CreateContext();
+        Assert.Equal(TicketPriority.Medium, db.Tickets.Single(t => t.Id == id).Priority);
+    }
+
     private static void StartApp(TicketTestDatabase database)
     {
         using var app = database.CreateApp();
