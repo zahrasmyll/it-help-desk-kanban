@@ -11,8 +11,12 @@ public sealed partial class Ticket
     public static readonly TimeSpan ReopenWindow = TimeSpan.FromHours(48);
     public const int ReopenLimit = 2;
 
-    // HD-11 Red: every priority still uses the original 24-hour limit.
-    public static TimeSpan ResponseLimitFor(TicketPriority priority) => ResponseLimit;
+    public static TimeSpan ResponseLimitFor(TicketPriority priority) => priority switch
+    {
+        TicketPriority.High => TimeSpan.FromHours(4),
+        TicketPriority.Low => TimeSpan.FromHours(72),
+        _ => ResponseLimit
+    };
     private readonly List<TicketEvent> _history = [];
 
     public IReadOnlyList<TicketEvent> History => _history.OrderBy(e => e.Step).ToArray();
