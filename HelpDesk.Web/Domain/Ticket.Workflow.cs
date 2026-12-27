@@ -50,8 +50,7 @@ public sealed partial class Ticket
 
     public ResponseState ResponseAt(DateTimeOffset now)
     {
-        if (CreatedUtc is not { } created) return ResponseState.Unknown;
-        var deadline = created + ResponseLimitFor(Priority);
+        if (ResponseDueUtc is not { } deadline) return ResponseState.Unknown;
         if (FirstResponseUtc is { } first)
             return first <= deadline ? ResponseState.OnTime : ResponseState.Late;
         return now <= deadline ? ResponseState.Pending : ResponseState.Overdue;
