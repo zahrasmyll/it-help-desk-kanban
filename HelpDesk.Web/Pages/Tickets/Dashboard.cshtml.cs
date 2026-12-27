@@ -17,7 +17,6 @@ public class DashboardModel : PageModel
         _clock = clock ?? TimeProvider.System;
     }
 
-    // HD-11 Red: always empty.
     public IReadOnlyList<Ticket> EscalatedTickets { get; private set; } = new List<Ticket>();
 
     public IReadOnlyDictionary<TicketStatus, int> StatusCounts { get; private set; } =
@@ -49,6 +48,8 @@ public class DashboardModel : PageModel
             .ToDictionary(
                 category => category,
                 category => tickets.Count(ticket => ticket.Category == category));
+
+        EscalatedTickets = Ticket.EscalationQueue(tickets, _clock.GetUtcNow());
 
         Tickets = tickets
             .Where(ticket => Status is null || ticket.Status == Status)

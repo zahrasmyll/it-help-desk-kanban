@@ -79,6 +79,9 @@ public sealed partial class Ticket
                 "Category must be one of: Network, Account, Hardware, Software.",
                 nameof(category));
 
+        if (!Enum.IsDefined(priority))
+            throw new ArgumentException("Priority must be Low, Medium or High.", nameof(priority));
+
         var ticket = new Ticket(subject, description, category) { Priority = priority };
         var created = (createdUtc ?? DateTimeOffset.UtcNow).ToUniversalTime();
         ticket._history.Add(new TicketEvent(0, TicketStatus.Open, created, null));

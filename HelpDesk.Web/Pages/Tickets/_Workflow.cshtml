@@ -5,7 +5,7 @@
     var history = ticket.History;
     var now = Model.Now;
     var first = ticket.FirstResponseUtc;
-    var due = ticket.CreatedUtc + Ticket.ResponseLimit;
+    var due = ticket.ResponseDueUtc;
     var canReopen = ticket.ReopenCount < Ticket.ReopenLimit
         && ticket.ResolvedUtc is { } time && now - time <= Ticket.ReopenWindow;
 }
@@ -21,7 +21,11 @@
         }
         @if (due.HasValue)
         {
-            <span> · Due @due.Value.ToString("u")</span>
+            <span> · Due @due.Value.ToString("u") (@ticket.Priority priority)</span>
+        }
+        @if (ticket.IsEscalated(now))
+        {
+            <span class="badge bg-danger ms-1">Escalated</span>
         }
         else
         {
@@ -44,6 +48,24 @@
     else if (Model.LocalDemo)
     {
         <p class="text-muted">Local demonstration with simulated roles. Use sample tickets only.</p>
+        @if (ticket.Status is TicketStatus.Open or TicketStatus.InProgress)
+        {
+            <form method="post" asp-page-handler="Priority" asp-route-id="@ticket.Id" class="row g-2 align-items-end mb-2">
+                <input type="hidden" name="role" value="Staff" />
+                <div class="col-auto">
+                    <label for="priority" class="form-label">Priority</label>
+                    <select id="priority" name="priority" class="form-select">
+                        @foreach (var option in Enum.GetValues<TicketPriority>())
+                        {
+                            <option value="@option" selected="@(option == ticket.Priority)">@option</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-outline-primary">Staff: change priority</button>
+                </div>
+            </form>
+        }
         <form method="post" asp-page-handler="Change" asp-route-id="@ticket.Id">
             <input type="hidden" name="version" value="@history.Count" />
             <input type="hidden" name="role" value="Staff" />
