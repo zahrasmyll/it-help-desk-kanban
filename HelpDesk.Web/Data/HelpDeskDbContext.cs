@@ -33,8 +33,10 @@ public sealed class HelpDeskDbContext : DbContext
         modelBuilder.Entity<Ticket>(entity =>
         {
             entity.HasKey(ticket => ticket.Id);
-            // HD-11: priority is not stored until its schema upgrade is tested.
-            entity.Ignore(ticket => ticket.Priority);
+            // No EF default value: Low is the enum's zero value and would be replaced by it.
+            entity.Property(ticket => ticket.Priority)
+                .HasConversion<string>()
+                .IsRequired();
             entity.Property(ticket => ticket.Status)
                 .HasConversion<string>()
                 .IsConcurrencyToken()

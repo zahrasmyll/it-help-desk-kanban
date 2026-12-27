@@ -18,5 +18,12 @@ public static class WorkflowSchema
                 PRIMARY KEY ("TicketId", "Step")
             );
             """);
+
+        // HD-11: tickets created before priorities existed keep the 24-hour (Medium) deadline.
+        var hasPriority = db.Database.SqlQueryRaw<int>(
+            "SELECT 1 AS Value FROM pragma_table_info('Tickets') WHERE name = 'Priority'")
+            .Any();
+        if (!hasPriority)
+            db.Database.ExecuteSqlRaw("ALTER TABLE Tickets ADD COLUMN Priority TEXT NOT NULL DEFAULT 'Medium'");
     }
 }
