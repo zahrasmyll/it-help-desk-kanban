@@ -14,7 +14,7 @@ Release for assessment: **to be tagged** (`v0.2.0` proposed) on the `main` merge
 | Second change (CR-02) | [requirements.md §14](requirements.md), [operations.md](operations.md) |
 | TDD cycles | see table below |
 | Coverage and fault injection | [HD-08.md](HD-08.md), [HD-11.md](HD-11.md), HD-07 workflow `.github/workflows/hd07-evidence.yml` |
-| CI configuration and history | `.github/workflows/ci.yml`; [Actions](https://github.com/zahrasmyll/it-help-desk-kanban/actions) |
+| CI configuration and history | `.github/workflows/ci.yml`; [Actions](https://github.com/zahrasmyll/it-help-desk-kanban/actions); per-commit Red/Green runs in [ci-record.md](ci-record.md) |
 | Genuine failed pipeline and fix | DF-01 in [defect-log.md](defect-log.md): run 50086439600 → fix 4c64215 → run 50086747535 |
 | Defect learning | [defect-log.md](defect-log.md) |
 | Delivery: setup guide, Docker | [README](../README.md), `Dockerfile` |
