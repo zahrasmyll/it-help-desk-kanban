@@ -31,6 +31,8 @@ public sealed partial class Ticket
 
     public void ChangePriority(TicketPriority next, TicketRole role)
     {
+        if (!Enum.IsDefined(next))
+            throw new ArgumentException("Priority must be Low, Medium or High.", nameof(next));
         if (role != TicketRole.Staff)
             throw new InvalidOperationException("Only staff can change the priority.");
         if (Status is TicketStatus.Resolved or TicketStatus.Closed)
