@@ -62,6 +62,7 @@ jobs:
           done
           curl --silent --fail http://localhost:8080/ | grep -q "Create a support ticket"
           curl --silent --fail http://localhost:8080/Tickets/Dashboard > /dev/null
+          test "$(curl --silent --fail http://localhost:8080/health)" = "Healthy"
           docker exec helpdesk ls -l /app/data/helpdesk.db
 
       - name: Show container logs
