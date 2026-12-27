@@ -9,11 +9,16 @@ namespace HelpDesk.Web.Pages.Tickets;
 public class DashboardModel : PageModel
 {
     private readonly HelpDeskDbContext _db;
+    private readonly TimeProvider _clock;
 
-    public DashboardModel(HelpDeskDbContext db)
+    public DashboardModel(HelpDeskDbContext db, TimeProvider? clock = null)
     {
         _db = db;
+        _clock = clock ?? TimeProvider.System;
     }
+
+    // HD-11 Red: always empty.
+    public IReadOnlyList<Ticket> EscalatedTickets { get; private set; } = new List<Ticket>();
 
     public IReadOnlyDictionary<TicketStatus, int> StatusCounts { get; private set; } =
         new Dictionary<TicketStatus, int>();

@@ -63,5 +63,8 @@ public class CreateModel : PageModel
 
         [Required, StringLength(80)]
         public string Category { get; set; } = string.Empty;
+
+        // HD-11 Red: not passed to Ticket.Create yet.
+        public TicketPriority Priority { get; set; } = TicketPriority.Medium;
     }
 }

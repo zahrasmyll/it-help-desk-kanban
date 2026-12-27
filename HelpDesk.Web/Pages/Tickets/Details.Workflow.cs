@@ -58,6 +58,11 @@ public partial class DetailsModel
         return RedirectToPage("./Details", new { id });
     }
 
+    // HD-11 Red: accepts the request without checking or saving anything.
+    public Task<IActionResult> OnPostPriorityAsync(
+        [FromRoute] Guid id, TicketPriority? priority, TicketRole? role) =>
+        Task.FromResult<IActionResult>(Page());
+
     private async Task<IActionResult> ReloadConflictAsync(Guid id)
     {
         _db.ChangeTracker.Clear();
