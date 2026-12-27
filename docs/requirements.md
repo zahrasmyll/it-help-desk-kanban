@@ -1,57 +1,246 @@
-# IT Help Desk — Requirements Draft
+# IT Help Desk — Software Requirements Specification
 
-Version: 0.2  
-Status: Draft; independent review pending  
-Client profile: Simulated university IT coordinator
+Version: 1.0 draft  
+Status: Draft. Independent review with a role-player is still pending (see §10).  
+Structure: educational adaptation of the Chapter 4 (Sommerville) SRS outline.
 
-## Scope
+## 1. Introduction
 
-The current increment lets a requester create a support ticket and view it using its ID. Only synthetic demonstration data is used.
+### 1.1 Purpose
 
-## HD-05 requirements
+This document specifies the IT Help Desk prototype built for the Software Engineering semester project (Topic 4, Kanban). It is the single source for requirement IDs used in branches, commits, pull requests, tests and evidence documents.
 
-| ID | Level / Nature | Statement | Source | Priority | Status | Verification |
+### 1.2 Scope
+
+A university IT unit receives support requests. The prototype lets a requester create a ticket and follow it, and lets IT staff assign, prioritize and resolve it. A dashboard shows the current load and escalated tickets.
+
+**In scope:** ticket creation and viewing, classification, assignment, status workflow with reopening, first-response deadlines by priority, escalation list, dashboard, health check.
+
+**Out of scope (deferred):** login and real identities, e-mail or other notifications, automatic machine diagnosis, integration with external IT systems, attachments, reporting exports.
+
+### 1.3 Client
+
+The client is **simulated**: the role of a university IT coordinator, played by the team. No real organization was involved and no client meeting is claimed. The topic description in the course brief is the only external source.
+
+## 2. Stakeholders
+
+| Role | Goal | Uses the system | Decision authority | Contact |
+| --- | --- | --- | --- | --- |
+| IT coordinator (simulated client) | Requests are answered in time; overdue work is visible | Dashboard | Approves scope and rule values | Team role-player |
+| IT staff member | Clear queue; only valid changes possible | Details page, dashboard | None on rules | Team role-player |
+| Requester (student or employee) | Report a problem and see its status | Create and details pages | None | Not contacted |
+| Course instructor | Process, TDD and CI evidence; issues change challenges | Repository and CI | Approves scope and changes | Course channel |
+| University data protection office | No real personal data is processed | Does not use the system | Can block real-data use | Not contacted; synthetic data only |
+
+**Conflicts.** Requesters want every ticket answered fast; staff capacity is limited. CR-01 resolves this with priority-specific deadlines. Requesters may want to reopen without limit; staff want closure. SR-14 limits reopening to two times within 48 hours.
+
+## 3. Glossary
+
+| Term | Meaning |
+| --- | --- |
+| Ticket | One support request with subject, description, category, priority, status and history |
+| First response | The first change of a ticket to InProgress |
+| Response deadline | Creation time plus the limit of the ticket's priority (SR-15 v2) |
+| Escalated | No first response yet and the response deadline has passed (SR-18) |
+| Local demo | Development environment and a loopback client address; required for role-based actions because there is no login |
+| Simulated role | Staff or Requester as chosen by the button that sends the request in the local demo |
+
+## 4. Requirements elicitation and analysis
+
+| Technique | Status | Focus | Findings used |
+| --- | --- | --- | --- |
+| Document analysis: course brief, Topic 4 | Done | Core scope, key rules, change challenge | Ticket creation, classification, assignment, transitions, reopening limits, response deadlines, CR-01 |
+| Scenario walk-through within the team | Done during HD-05 to HD-11, recorded in the HD documents and PR reviews | Normal flows and boundaries | SR-01 to SR-20, boundary instants in tests |
+| Interview with an independent role-player (another team or the instructor) | **Pending** | Questions in §10 | — |
+
+The brief requires one technique with direct stakeholder interaction. That interview has not taken place. The rule values marked "proposed default" are team assumptions until it does.
+
+**Resolved ambiguity.** The brief says "response deadlines" without defining a response. The team defined the first response as the first move to InProgress (HD-08). A comment or assignment does not count, because the prototype records neither as a status event.
+
+## 5. User requirements
+
+| ID | Statement | Source | Rationale | Priority | Status | Version | Verification |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| UR-01 | A requester shall be able to submit a support ticket and receive its ID. | Brief, Topic 4 | Entry point of the workflow | Must | Implemented | 1 | Scenario S1 |
+| UR-02 | A requester shall be able to view a ticket's status, priority, deadline and history using its ID. | Brief | Requesters follow their requests without asking staff | Must | Implemented | 1 | Scenario S1, TicketPageTests |
+| UR-03 | IT staff shall be able to assign an open ticket to a staff member. | Brief | Ownership of work | Must | Implemented | 1 | TicketAssignmentPageTests |
+| UR-04 | IT staff shall be able to start, resolve and close a ticket, recording how it was resolved. | Brief | Resolution criteria | Must | Implemented | 1 | Scenario S2 |
+| UR-05 | A requester shall be able to reopen a resolved ticket that is not fixed, within limits. | Brief ("reopening limits") | Avoid silently closed problems | Must | Implemented | 1 | Scenario S2 |
+| UR-06 | The IT coordinator shall be able to see ticket counts by status and category and filter the list. | Brief ("basic service dashboard") | Workload overview | Must | Implemented | 1 | DashboardPageTests |
+| UR-07 | The IT coordinator shall see tickets that missed their first-response deadline, most urgent first. | CR-01 | Act on overdue work | Must | Implemented | 1 | Scenario S3 |
+
+## 6. System requirements
+
+Classification: all SR are system level. "F" = functional, "NF" = non-functional. Dependencies list other requirement IDs.
+
+| ID | Nature | Statement | Source | Rationale | Priority | Depends on | Status | Version | Verification |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SR-01 | F | The system shall reject a blank or whitespace-only subject without creating a ticket. | Team (HD-05) | A ticket needs a summary | Must | UR-01 | Implemented | 1 | TicketTests, TicketPageTests |
+| SR-02 | F | The system shall store the subject (max 120 characters), description (max 2,000) and category of a valid ticket. | Team (HD-05) | Staff need the details | Must | UR-01 | Implemented | 1 | TicketTests, TicketPersistenceTests |
+| SR-03 | F | A new ticket shall receive a nonempty ID and start in Open status. | Team (HD-05) | Identification and lifecycle start | Must | UR-01 | Implemented | 1 | TicketTests |
+| SR-04 | F | A valid ticket shall be retrievable by ID after an application restart. | Team (HD-05) | Durability | Must | SR-02 | Implemented | 1 | TicketPersistenceTests |
+| SR-05 | F | Only the categories Network, Account, Hardware and Software (case-sensitive) shall be accepted; any other value shall be rejected without creating a ticket. | Team (HD-06, #3) | Classification from the brief | Must | UR-01 | Implemented | 1 | TicketTests |
+| SR-06 | F | An invalid category on the form shall show an error for the category field and store nothing. | Team (HD-06, #3) | Usable error | Must | SR-05 | Implemented | 1 | TicketPageTests |
+| SR-07 | F | The dashboard shall show the number of tickets for every status and every category, including zero counts. | Team (HD-09, #5) | Overview without gaps | Must | UR-06 | Implemented | 1 | DashboardPageTests |
+| SR-08 | F | The dashboard shall list tickets and filter them by status and/or category; with no filter it shall list all tickets. | Team (HD-09, #5) | Find work | Must | UR-06 | Implemented | 1 | DashboardPageTests |
+| SR-09 | F | A ticket shall have an optional assigned staff member. Existing databases shall be upgraded in place without losing tickets. | Team (HD-07, #7) | Ownership; keep data | Must | UR-03 | Implemented | 1 | TicketSchemaTests |
+| SR-10 | F | Staff shall assign a nonblank name to an Open ticket from its details page; a missing ticket shall return Not Found. | Team (HD-07, #7) | Ownership | Must | SR-09 | Implemented | 1 | TicketAssignmentPageTests |
+| SR-11 | F | Empty names and any assignment to a ticket that is not Open shall be rejected, leaving the ticket unchanged. | Team (HD-07, #7) | Valid ownership only | Must | SR-10 | Implemented | 1 | TicketAssignmentTests, TicketAssignmentPageTests |
+| SR-12 | F | Status changes shall follow the decision table in §8. Closed is final. Rejected changes shall not alter status or history. | Proposed default (HD-08, #8) | Transition permissions from the brief | Must | UR-04, UR-05 | Implemented, values pending review | 1 | WorkflowTests |
+| SR-13 | F | Resolving shall require a nonblank resolution, stored trimmed with the UTC time of the change. | Proposed default (HD-08, #8) | Resolution criteria | Must | SR-12 | Implemented | 1 | WorkflowTests, WorkflowPersistenceTests |
+| SR-14 | F | Only the requester shall reopen a Resolved ticket, at most twice, each time within 48 hours of the latest resolution (inclusive). | Proposed default (HD-08, #8) | Reopening limits | Must | SR-12 | Implemented, values pending review | 1 | ReopenTests |
+| SR-15 | F | v1: first response within 24 hours of creation. **v2:** 4 hours for High, 24 for Medium, 72 for Low; a response exactly at the deadline is on time. | v1 HD-08; v2 CR-01 | Response deadlines | Must | SR-16 | v2 implemented | 2 | PriorityEscalationTests |
+| SR-16 | F | Every ticket shall have a priority Low, Medium or High, Medium by default; an undefined value shall be rejected and nothing stored. | CR-01 (HD-11) | Basis of SR-15 v2 | Must | UR-01 | Implemented | 1 | PriorityEscalationTests, PriorityPageTests |
+| SR-17 | F | Only staff shall change the priority, and only while the ticket is Open or InProgress; a rejected change shall leave the ticket unchanged. | CR-01 (HD-11) | Requesters cannot self-escalate | Must | SR-16 | Implemented | 1 | PriorityEscalationTests, PriorityPageTests |
+| SR-18 | F | A ticket without a first response shall be escalated once its deadline has passed; a ticket answered late shall not be escalated. | CR-01 (HD-11) | Escalation policy | Must | SR-15 | Implemented | 1 | PriorityEscalationTests |
+| SR-19 | F | The dashboard shall list escalated tickets with High first, then by earliest deadline. | CR-01 (HD-11) | Most urgent first | Should | SR-18, UR-07 | Implemented | 1 | PriorityEscalationTests, PriorityPageTests |
+| SR-20 | F | The priority shall be stored; databases created before HD-11 shall gain the column at startup with Medium for existing tickets. | CR-01 (HD-11) | Keep data and old deadlines | Must | SR-16 | Implemented | 1 | PriorityPersistenceTests |
+| SR-21 | F | `GET /health` shall return 200 `Healthy` when the database can be opened and 503 `Unhealthy` otherwise. | Brief §8 (health check) | Operational smoke check | Must | — | Implemented | 1 | HealthCheckTests, CI Docker job |
+| SR-22 | F | Fresh and upgraded databases shall give Priority the same database default, so the previous release can write tickets after a rollback. | HD-12 rollback check | Recovery | Must | SR-20 | Implemented | 1 | PriorityPersistenceTests, rollback check |
+| SR-23 | F | Role-based actions (status, priority) shall be refused with 403 outside the local demo. | Team (HD-08) | No login exists; prevent remote misuse | Must | SR-12, SR-17 | Implemented | 1 | WorkflowPageTests, PriorityPageTests |
+
+### 6.1 Organizational (development) requirements
+
+These describe how the product is built. They are not user-visible features.
+
+| ID | Statement | Verification |
+| --- | --- | --- |
+| OR-01 | Every change to `main` shall arrive through a pull request reviewed by another team member. | PR history |
+| OR-02 | The CI workflow shall build and test every push to `feature/**` and every pull request; the Docker job runs only after tests pass. | `.github/workflows/ci.yml`, run history |
+| OR-03 | Core business rules shall be developed test-first (Red, Green, Refactor) with the work item ID in the commit message. | HD evidence documents |
+
+## 7. Non-functional requirements
+
+Each NFR has a measure, a threshold and measurement conditions. Results are from real runs on 28 December 2026.
+
+| ID | Nature | Requirement | Measure and conditions | Result |
+| --- | --- | --- | --- | --- |
+| NFR-01 | Performance | The dashboard shall respond within 500 ms (median) with 1,000 tickets. | 1,000 synthetic Open tickets (all escalated, worst case for the list), Release build, Kestrel on localhost, SQLite file, AMD Ryzen 5 4600H, 15 GB RAM; one warm-up, then 20 sequential `curl` requests measuring `time_total`. | Median 58 ms, p95 87 ms, max 101 ms. **Pass.** |
+| NFR-02 | Usability / accessibility | Every visible form control on the create, details, dashboard and home pages shall have a programmatic label. | Rendered HTML from the Development server, parsed by a script that matches `label for`, wrapping labels and `aria-label`. | 8 of 8 controls labelled. **Pass.** No screen-reader test with participants yet. |
+| NFR-03 | Maintainability / process | The CI workflow shall report results within 3 minutes of a push. | Duration of successful `CI` runs in GitHub Actions history (54 runs, 6 Dec to 17 Dec 2026). | Median 49 s, max 113 s. **Pass.** |
+| NFR-04 | Reliability | No ticket shall be lost across a restart, a schema upgrade or a rollback to the previous release. | Integration tests on SQLite files; local rollback check new → `main` f50d745 → new on one file. | Tests pass; rollback check passed after fixing DF-05. **Pass.** |
+| NFR-05 | Security / privacy | Error and health responses shall not reveal file paths or exception details; only synthetic data shall be used. | `HealthCheckTests` check the exact 503 body; production mode uses the error page. | **Pass** for the health endpoint. The error page was not separately tested. |
+
+## 8. Decision table: status changes (SR-12, SR-14)
+
+| Current status | Role | Requested status | Extra condition | Outcome |
+| --- | --- | --- | --- | --- |
+| Open | Staff | InProgress | — | Allowed; sets the first response if none exists |
+| InProgress | Staff | Resolved | Resolution nonblank | Allowed |
+| InProgress | Staff | Resolved | Resolution blank | Rejected: "Explain how the issue was resolved." |
+| Resolved | Staff | Closed | — | Allowed; Closed is final |
+| Resolved | Requester | Open | Reopened fewer than 2 times and ≤ 48 h since latest resolution | Allowed |
+| Resolved | Requester | Open | Already reopened twice | Rejected |
+| Resolved | Requester | Open | > 48 h since latest resolution | Rejected |
+| any | any | any other combination | — | Rejected; status and history unchanged |
+| any | any | any | Time earlier than the last change | Rejected |
+
+## 9. Form-based specifications
+
+### 9.1 Change ticket status
+
+| Field | Content |
+| --- | --- |
+| Function | `Ticket.Change(next, role, now, resolution)`; page handler `Details?handler=Change` |
+| Description | Moves a ticket to another status and appends a UTC event to its history |
+| Inputs | Ticket ID, requested status, simulated role, form version (history count), optional resolution |
+| Source | Details page button in the local demo |
+| Outputs | Redirect to the details page; or the page with an error |
+| Requires | Ticket exists; local demo (SR-23); form version equals the stored history count |
+| Pre-condition | The combination is allowed by §8 |
+| Post-condition | Status updated; one event with the next step number added; resolution stored trimmed if resolved |
+| Exceptions | Missing ticket → 404. Not local demo → 403. Stale version → error "This ticket changed…". Rule violation → error message, nothing saved. Concurrent insert of the same step → conflict message |
+| Side effects | First response time is fixed by the first InProgress event |
+
+### 9.2 Change ticket priority
+
+| Field | Content |
+| --- | --- |
+| Function | `Ticket.ChangePriority(next, role)`; page handler `Details?handler=Priority` |
+| Description | Sets the priority, which changes the response deadline (SR-15 v2) |
+| Inputs | Ticket ID, priority (Low, Medium, High), simulated role |
+| Source | Details page form in the local demo |
+| Outputs | Redirect to the details page; or the page with an error |
+| Requires | Ticket exists; local demo (SR-23) |
+| Pre-condition | Role is Staff; status is Open or InProgress |
+| Post-condition | Priority stored; deadline recomputed from the creation time |
+| Exceptions | Missing ticket → 404. Not local demo → 403. Undefined priority or missing role → 400. Requester, Resolved or Closed → error message, nothing saved |
+| Side effects | The ticket may enter or leave the escalation list immediately |
+
+## 10. Scenarios
+
+### S1 Create and view a ticket (UR-01, UR-02)
+
+- **Initial state:** no ticket for this requester.
+- **Normal flow:** the requester enters subject, description, category Network and priority High, and submits. The system stores the ticket as Open with a new ID and shows its details page with the due time 4 hours after creation.
+- **Exceptions:** blank subject or unknown category: the form shows the field error and nothing is stored (SR-01, SR-06). Unknown priority: error, nothing stored (SR-16).
+- **Final state:** one Open ticket; its first event records the creation time.
+
+### S2 Resolve, reopen and close (UR-04, UR-05)
+
+- **Initial state:** an Open Medium ticket.
+- **Normal flow:** staff start work (first response recorded), resolve with "Replaced cable", the requester reopens within 48 hours, staff start and resolve again, then close.
+- **Exceptions:** blank resolution is rejected; a third reopen or a reopen after 48 hours is rejected; any change after Closed is rejected.
+- **Concurrent activity:** two browser tabs show the same ticket. The second submit carries an old version and receives "This ticket changed…" without saving.
+- **Final state:** Closed; history lists both resolutions; reopen count 1.
+
+### S3 Escalation of an unanswered ticket (UR-07)
+
+- **Initial state:** a High ticket created at 09:00 and a Medium ticket created the previous day at 08:00; neither has a response.
+- **Normal flow:** at 13:00:00 the High ticket is still Pending (exactly at its deadline). At 13:00:01 it is escalated and appears first on the dashboard, above the Medium ticket that became overdue at 08:00.
+- **Exceptions:** if staff start work at 13:30, the ticket is Late but no longer escalated. If staff lower the priority to Low before 13:00, the deadline moves to 72 hours and it is not escalated.
+- **Final state:** the escalation list contains only unanswered overdue tickets.
+
+## 11. Validation and open questions
+
+The table records reviews that actually happened. A role-player review is still required by the brief.
+
+| Date | Reviewer | Scope | Issue found | Decision |
+| --- | --- | --- | --- | --- |
+| 17 Dec 2026 | Team PR reviews (#4, #6, #9, #10) | HD-06 to HD-09 rules | See PR comments | Merged |
+| 28 Dec 2026 | Automated tests | SR-20 vs HD-08 restart path | DF-04: upgrade placed in a step not run on every restart path | Moved the upgrade |
+| Pending | Independent role-player | All SR marked "proposed default"; questions below | — | — |
+
+Questions for the role-player:
+
+1. Are 4 / 24 / 72 hours the right first-response limits? Should a weekend pause the clock?
+2. Should requesters choose the priority, or only staff?
+3. Is two reopens within 48 hours acceptable?
+4. Who may view a ticket by its ID? The prototype has no login.
+5. Should an escalated ticket notify someone? Notifications are currently out of scope.
+
+## 12. Assumptions
+
+- Times are stored and compared in UTC; the UI shows UTC.
+- Tickets from before HD-08 have no creation time; their deadline is Unknown and they are never escalated.
+- The simulated roles are trusted only in the local demo (SR-23).
+
+## 13. Traceability
+
+| Requirement | Work item | Code | Tests |
+| --- | --- | --- | --- |
+| SR-01 to SR-04 | HD-05 (#1) | `Ticket.cs`, `Create`, `Details` | TicketTests, TicketPersistenceTests, TicketPageTests |
+| SR-05, SR-06 | HD-06 (#3) | `Ticket.Create`, `Create` | TicketTests, TicketPageTests |
+| SR-07, SR-08 | HD-09 (#5) | `Dashboard` | DashboardPageTests |
+| SR-09 to SR-11 | HD-07 (#7) | `Ticket.AssignTo`, `HelpDeskDbContext.InitializeSchema`, `Details` | TicketAssignmentTests, TicketAssignmentPageTests, TicketSchemaTests |
+| SR-12 to SR-14, SR-23 | HD-08 (#8) | `Ticket.Workflow.cs`, `Details.Workflow.cs`, `WorkflowSchema` | WorkflowTests, ReopenTests, WorkflowPageTests, WorkflowPersistenceTests |
+| SR-15 to SR-20 | HD-11 (CR-01) | `Ticket.Workflow.cs`, `WorkflowSchema`, `Create`, `Details.Workflow.cs`, `Dashboard` | PriorityEscalationTests, PriorityPersistenceTests, PriorityPageTests |
+| SR-21, SR-22 | HD-12 | `Program.cs`, `HelpDeskDbContext` | HealthCheckTests, PriorityPersistenceTests |
+
+Diagrams: [uml.md](uml.md). Change requests: §14.
+
+## 14. Change history and change requests
+
+| Version | Change |
+| --- | --- |
+| 0.1 | Initial HD-05 draft from team assumptions; no client approval claimed. |
+| 0.1 (later edits) | SR-05 to SR-11 added with HD-06, HD-07 and HD-09; the version number was not changed. |
+| 0.2 (HD-11) | SR-12 to SR-14 and SR-15 v1 added from HD-08, which had been documented only in `HD-08.md`. CR-01 applied. |
+| 1.0 draft (HD-13) | Restructured as an SRS: stakeholders, glossary, elicitation, user requirements, NFRs with measurements, decision table, form-based specifications, scenarios, traceability. SR-21 to SR-23 added. |
+
+| Request | Requester | Reason | Affected | Impact | Decision | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| UR-01 | User / Functional | A requester shall be able to submit a support ticket and receive its ID. | Team assumption | Must | Draft | Create-and-view scenario |
-| SR-01 | System / Functional | The system shall reject a blank or whitespace-only subject without creating a ticket. | Team assumption | Must | Draft | Unit and page-handler tests |
-| SR-02 | System / Functional | The system shall store the subject, description, and category of a valid ticket. | Team assumption | Must | Draft | Unit and SQLite integration tests |
-| SR-03 | System / Functional | A new ticket shall receive a nonempty ID and start in Open status. | Team assumption | Must | Draft | Unit test |
-| SR-04 | System / Functional | The system shall save a valid ticket and retrieve it by ID after an application restart. | Team assumption | Must | Draft | SQLite integration test and manual restart check |
-| SR-05 | System / Functional | The system shall accept only the categories Network, Account, Hardware and Software (case-sensitive) and reject any other value without creating a ticket. | Team decision (HD-06, issue #3) | Must | Draft | Unit tests |
-| SR-06 | System / Functional | When the form is submitted with an invalid category, the system shall show an error for the category field and store nothing. | Team decision (HD-06, issue #3) | Must | Draft | Page-handler test |
-| SR-07 | System / Functional | The dashboard shall show the number of tickets for every status and every allowed category, including those with zero tickets. | Team decision (HD-09, issue #5) | Must | Draft | Page-handler tests |
-| SR-08 | System / Functional | The dashboard shall list tickets (subject, category, status, link to details) and filter them by status and/or category; with no filter it shall list all tickets. | Team decision (HD-09, issue #5) | Must | Draft | Page-handler tests and manual check |
-| SR-09 | System / Functional | A ticket shall have an optional assigned staff member; existing databases shall be upgraded in place without losing tickets, and a new database shall also work. | Team decision (HD-07, issue #7) | Must | Draft | SQLite schema tests |
-| SR-10 | System / Functional | Staff shall be able to assign a nonblank staff name to an open ticket from its details page; the name shall be shown on a fresh request, and a missing ticket shall return not found. | Team decision (HD-07, issue #7) | Must | Draft | Page-handler and SQLite tests |
-| SR-11 | System / Functional | The system shall reject empty or whitespace-only names and any assignment to a closed ticket, leaving the stored ticket unchanged. | Team decision (HD-07, issue #7) | Must | Draft | Unit and page-handler tests |
-| SR-12 | System / Functional | Staff shall move a ticket Open → InProgress → Resolved → Closed. Closed shall be final. Every other change, and any change by the wrong role, shall be rejected without altering status or history. | Proposed default (HD-08, issue #8) | Must | Draft, pending team approval | WorkflowTests |
-| SR-13 | System / Functional | Resolving a ticket shall require a nonblank resolution, stored trimmed with the UTC time of the change. | Proposed default (HD-08, issue #8) | Must | Draft, pending team approval | WorkflowTests, WorkflowPersistenceTests |
-| SR-14 | System / Functional | Only the requester shall reopen a Resolved ticket, at most twice and each time within 48 hours of the latest resolution (inclusive). | Proposed default (HD-08, issue #8) | Must | Draft, pending team approval | ReopenTests |
-| SR-15 | System / Functional | v1 (HD-08): a ticket shall receive a first response within 24 hours of creation. **v2 (CR-01, HD-11):** the first-response deadline shall be 4 hours for High, 24 hours for Medium and 72 hours for Low priority; a response at exactly the deadline is on time. | v1: proposed default (HD-08); v2: instructor change challenge CR-01 | Must | v2 implemented, pending review | PriorityEscalationTests (replaces WorkflowTests.FirstResponseUsesOriginalDeadline) |
-| SR-16 | System / Functional | Every ticket shall have a priority (Low, Medium, High), Medium by default. An undefined priority shall be rejected and nothing stored. | CR-01 (HD-11) | Must | Implemented, pending review | PriorityEscalationTests, PriorityPageTests |
-| SR-17 | System / Functional | Only staff shall change the priority, and only while the ticket is Open or InProgress. A rejected change shall leave the ticket unchanged. | CR-01 (HD-11) | Must | Implemented, pending review | PriorityEscalationTests, PriorityPageTests |
-| SR-18 | System / Functional | A ticket without a first response shall be escalated once its priority deadline has passed. A ticket answered late shall not be escalated. | CR-01 (HD-11) | Must | Implemented, pending review | PriorityEscalationTests |
-| SR-19 | System / Functional | The dashboard shall list escalated tickets by priority (High first) and then by earliest deadline. | CR-01 (HD-11) | Should | Implemented, pending review | PriorityEscalationTests, PriorityPageTests |
-| SR-20 | System / Functional | The priority shall be stored. Databases created before HD-11 shall gain the column at startup and their tickets shall become Medium. | CR-01 (HD-11) | Must | Implemented, pending review | PriorityPersistenceTests |
+| CR-01 | Course instructor (Topic 4 change challenge) | One deadline does not fit every ticket | SR-15 (changed), SR-16 to SR-20 (new), UR-07 | Domain, schema, three pages | Proposed values 4/24/72 h; team approval in the HD-11 PR | Implemented, review pending |
+| CR-02 | Team (rollback check, DF-05) | Previous release failed to insert after a rollback on a fresh database | SR-22 (new), SR-20 | Schema default only | Accepted | Implemented, review pending |
 
-## Acceptance scenario
-
-Given valid subject, description, and category, when a requester submits the form, then one ticket is stored, an ID is assigned, its status is Open, and its detail page displays the submitted values.
-
-Given a blank subject, when the requester submits the form, then validation is displayed and no ticket is stored.
-
-## Questions for independent review
-
-- Which fields must be mandatory?
-- Which ticket categories should be available?
-- Who may view a ticket using its ID? The current prototype has no requester login.
-- What are the allowed status transitions and response deadlines?
-
-## Traceability
-
-Work item: GitHub issue #1. Implementation: `Ticket`, ticket Razor Pages, and SQLite context. Verification: `TicketTests`, `TicketPersistenceTests`, and `TicketPageTests`. Red and Green revisions are retained on the feature branch.
-
-## Change history
-
-- v0.1: Initial draft based on the team's working assumptions; no client approval claimed.
-- v0.2 (HD-11): Added SR-12 to SR-14 and SR-15 v1 from the HD-08 rules, which were documented only in `HD-08.md`. Applied change request CR-01 (priority-based escalation, instructor change challenge): SR-15 revised to v2, SR-16 to SR-20 added. Details, replaced test and regression results: [HD-11.md](HD-11.md).
+The brief asks for at least two meaningful changes, one affecting an implemented rule. CR-01 changes the implemented 24-hour rule. CR-02 comes from a real defect found during the rollback check.
