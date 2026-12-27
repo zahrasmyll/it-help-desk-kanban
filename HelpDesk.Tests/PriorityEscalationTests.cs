@@ -72,6 +72,46 @@ public class PriorityEscalationTests
         Assert.Equal(TicketPriority.Low, ticket.Priority);
     }
 
+    [Theory]
+    [InlineData(TicketPriority.High, 4, 0, false)]
+    [InlineData(TicketPriority.High, 4, 1, true)]
+    [InlineData(TicketPriority.Medium, 24, 1, true)]
+    [InlineData(TicketPriority.Low, 24, 1, false)] // overdue under the old 24-hour rule
+    [InlineData(TicketPriority.Low, 72, 1, true)]
+    public void UnansweredTicketIsEscalatedAfterItsDeadline(
+        TicketPriority priority, int hours, int ticks, bool escalated)
+    {
+        var ticket = Create(priority);
+        Assert.Equal(escalated, ticket.IsEscalated(Start.AddHours(hours).AddTicks(ticks)));
+    }
+
+    [Fact]
+    public void AnsweredTicketIsNotEscalatedEvenIfTheResponseWasLate()
+    {
+        var ticket = Create(TicketPriority.High);
+        ticket.Change(TicketStatus.InProgress, TicketRole.Staff, Start.AddHours(5));
+
+        Assert.Equal(ResponseState.Late, ticket.ResponseAt(Start.AddHours(6)));
+        Assert.False(ticket.IsEscalated(Start.AddHours(6)));
+    }
+
+    [Fact]
+    public void EscalationQueueListsHighPriorityFirstThenOldestDeadline()
+    {
+        var now = Start.AddHours(100);
+        var lowOld = Ticket.Create("Printer", "Jam", "Hardware", Start, TicketPriority.Low);
+        var mediumOld = Ticket.Create("Mail", "Bounce", "Software", Start, TicketPriority.Medium);
+        var mediumNew = Ticket.Create("VPN", "Drops", "Network", Start.AddHours(70), TicketPriority.Medium);
+        var highNew = Ticket.Create("Server", "Down", "Network", Start.AddHours(90), TicketPriority.High);
+        var notDue = Ticket.Create("Laptop", "Slow", "Hardware", Start.AddHours(90), TicketPriority.Medium);
+        var answered = Ticket.Create("Login", "Locked", "Account", Start, TicketPriority.High);
+        answered.Change(TicketStatus.InProgress, TicketRole.Staff, Start.AddHours(1));
+
+        var queue = Ticket.EscalationQueue([notDue, lowOld, mediumNew, answered, highNew, mediumOld], now);
+
+        Assert.Equal([highNew, mediumOld, mediumNew, lowOld], queue);
+    }
+
     [Fact]
     public void NewTicketsDefaultToMediumPriority()
     {

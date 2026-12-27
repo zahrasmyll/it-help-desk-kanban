@@ -38,6 +38,13 @@ public sealed partial class Ticket
         Priority = next;
     }
 
+    public DateTimeOffset? ResponseDueUtc => CreatedUtc + ResponseLimitFor(Priority);
+
+    // HD-11 Red: nothing is escalated yet.
+    public bool IsEscalated(DateTimeOffset now) => false;
+
+    public static IReadOnlyList<Ticket> EscalationQueue(IEnumerable<Ticket> tickets, DateTimeOffset now) => [];
+
     public ResponseState ResponseAt(DateTimeOffset now)
     {
         if (CreatedUtc is not { } created) return ResponseState.Unknown;
