@@ -40,10 +40,13 @@ public sealed partial class Ticket
 
     public DateTimeOffset? ResponseDueUtc => CreatedUtc + ResponseLimitFor(Priority);
 
-    // HD-11 Red: nothing is escalated yet.
-    public bool IsEscalated(DateTimeOffset now) => false;
+    public bool IsEscalated(DateTimeOffset now) => ResponseAt(now) == ResponseState.Overdue;
 
-    public static IReadOnlyList<Ticket> EscalationQueue(IEnumerable<Ticket> tickets, DateTimeOffset now) => [];
+    public static IReadOnlyList<Ticket> EscalationQueue(IEnumerable<Ticket> tickets, DateTimeOffset now) =>
+        tickets.Where(t => t.IsEscalated(now))
+            .OrderByDescending(t => t.Priority)
+            .ThenBy(t => t.ResponseDueUtc)
+            .ToList();
 
     public ResponseState ResponseAt(DateTimeOffset now)
     {
