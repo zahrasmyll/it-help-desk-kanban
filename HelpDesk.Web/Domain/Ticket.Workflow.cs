@@ -29,8 +29,14 @@ public sealed partial class Ticket
     public DateTimeOffset? ResolvedUtc => LastResolution?.AtUtc;
     public string? Resolution => LastResolution?.Resolution;
 
-    // HD-11 Red: no role or status check yet.
-    public void ChangePriority(TicketPriority next, TicketRole role) => Priority = next;
+    public void ChangePriority(TicketPriority next, TicketRole role)
+    {
+        if (role != TicketRole.Staff)
+            throw new InvalidOperationException("Only staff can change the priority.");
+        if (Status is TicketStatus.Resolved or TicketStatus.Closed)
+            throw new InvalidOperationException("The priority cannot change after the ticket is resolved.");
+        Priority = next;
+    }
 
     public ResponseState ResponseAt(DateTimeOffset now)
     {
