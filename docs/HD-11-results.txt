@@ -1,0 +1,133 @@
+HD-11 local output excerpts (dotnet test, SDK 10.0.405; paths and stack frames omitted)
+
+baseline (main f50d745)
+Passed!  - Failed:     0, Passed:    55, Skipped:     0, Total:    55 - HelpDesk.Tests.dll (net10.0)
+
+c1-red (5931e91)
+Failed HelpDesk.Tests.PriorityEscalationTests.FirstResponseDeadlineDependsOnPriority(priority: Low, hours: 72, ticks: 0, waiting: Pending, replied: OnTime) [5 ms]
+Assert.Equal() Failure: Values differ
+Expected: Pending
+Actual:   Overdue
+Failed HelpDesk.Tests.PriorityEscalationTests.FirstResponseDeadlineDependsOnPriority(priority: High, hours: 4, ticks: 1, waiting: Overdue, replied: Late) [< 1 ms]
+Assert.Equal() Failure: Values differ
+Expected: Overdue
+Actual:   Pending
+Failed HelpDesk.Tests.PriorityEscalationTests.FirstResponseDeadlineDependsOnPriority(priority: Low, hours: 72, ticks: -1, waiting: Pending, replied: OnTime) [< 1 ms]
+Assert.Equal() Failure: Values differ
+Expected: Pending
+Actual:   Overdue
+Failed!  - Failed:     3, Passed:    59, Skipped:     0, Total:    62 - HelpDesk.Tests.dll (net10.0)
+
+c1-green (55e2d72)
+Passed!  - Failed:     0, Passed:    62, Skipped:     0, Total:    62 - HelpDesk.Tests.dll (net10.0)
+
+c2-red (7b19f36)
+Failed HelpDesk.Tests.PriorityEscalationTests.PriorityIsFixedAfterResolution(status: Closed) [5 ms]
+Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+Failed HelpDesk.Tests.PriorityEscalationTests.PriorityIsFixedAfterResolution(status: Resolved) [< 1 ms]
+Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+Failed HelpDesk.Tests.PriorityEscalationTests.RequesterCannotChangePriority [< 1 ms]
+Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+Failed!  - Failed:     3, Passed:    64, Skipped:     0, Total:    67 - HelpDesk.Tests.dll (net10.0)
+
+c2-green (09dd69c)
+Passed!  - Failed:     0, Passed:    67, Skipped:     0, Total:    67 - HelpDesk.Tests.dll (net10.0)
+
+c3-red (a750620)
+Failed HelpDesk.Tests.PriorityEscalationTests.UnansweredTicketIsEscalatedAfterItsDeadline(priority: Medium, hours: 24, ticks: 1, escalated: True) [5 ms]
+Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+Failed HelpDesk.Tests.PriorityEscalationTests.UnansweredTicketIsEscalatedAfterItsDeadline(priority: High, hours: 4, ticks: 1, escalated: True) [< 1 ms]
+Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+Failed HelpDesk.Tests.PriorityEscalationTests.UnansweredTicketIsEscalatedAfterItsDeadline(priority: Low, hours: 72, ticks: 1, escalated: True) [< 1 ms]
+Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+Failed HelpDesk.Tests.PriorityEscalationTests.EscalationQueueListsHighPriorityFirstThenOldestDeadline [29 ms]
+Assert.Equal() Failure: Collections differ
+Expected: <generated> [Ticket { AssignedStaff = null, CanAssign = True, Category = "Network", CreatedUtc = 2026-12-05T03:00:00.0000000+00:00, Description = "Down", ··· }, Ticket { AssignedStaff = null, CanAssign = True, Category = "Software", CreatedUtc = 2026-12-01T09:00:00.0000000+00:00, Description = "Bounce", ··· }, Ticket { AssignedStaff = null, CanAssign = True, Category = "Network", CreatedUtc = 2026-12-04T07:00:00.0000000+00:00, Description = "Drops", ··· }, Ticket { AssignedStaff = null, CanAssign = True, Category = "Hardware", CreatedUtc = 2026-12-01T09:00:00.0000000+00:00, Description = "Jam", ··· }]
+Actual:   Ticket[]    []
+Failed!  - Failed:     4, Passed:    70, Skipped:     0, Total:    74 - HelpDesk.Tests.dll (net10.0)
+
+c3-green (dbf39c9)
+Passed!  - Failed:     0, Passed:    74, Skipped:     0, Total:    74 - HelpDesk.Tests.dll (net10.0)
+
+c3-refactor (735b341)
+Passed!  - Failed:     0, Passed:    74, Skipped:     0, Total:    74 - HelpDesk.Tests.dll (net10.0)
+
+c4-red (389e984)
+Failed HelpDesk.Tests.PriorityPersistenceTests.ExistingDatabase_GetsMediumPriorityAndKeepsLaterChanges [1 s]
+Assert.Equal() Failure: Values differ
+Expected: High
+Actual:   Medium
+Failed HelpDesk.Tests.PriorityPersistenceTests.FreshDatabase_StoresPriority(priority: High) [97 ms]
+Assert.Equal() Failure: Values differ
+Expected: High
+Actual:   Medium
+Failed HelpDesk.Tests.PriorityPersistenceTests.FreshDatabase_StoresPriority(priority: Low) [78 ms]
+Assert.Equal() Failure: Values differ
+Expected: Low
+Actual:   Medium
+Failed!  - Failed:     3, Passed:    74, Skipped:     0, Total:    77 - HelpDesk.Tests.dll (net10.0)
+
+c4-green (a3ca2f9)
+Passed!  - Failed:     0, Passed:    77, Skipped:     0, Total:    77 - HelpDesk.Tests.dll (net10.0)
+
+c5-red (aaf8a7e)
+Failed HelpDesk.Tests.PriorityPageTests.Details_PriorityChangeIsForbiddenOutsideTheLocalDemo(environment: "Production", address: "127.0.0.1") [1 s]
+Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(Microsoft.AspNetCore.Mvc.StatusCodeResult)
+Actual:   typeof(Microsoft.AspNetCore.Mvc.RazorPages.PageResult)
+Failed HelpDesk.Tests.PriorityPageTests.Details_PriorityChangeIsForbiddenOutsideTheLocalDemo(environment: "Development", address: "192.0.2.1") [16 ms]
+Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(Microsoft.AspNetCore.Mvc.StatusCodeResult)
+Actual:   typeof(Microsoft.AspNetCore.Mvc.RazorPages.PageResult)
+Failed HelpDesk.Tests.PriorityPageTests.Dashboard_ListsEscalatedTicketsHighPriorityFirst [157 ms]
+Assert.Equal() Failure: Collections differ
+Expected: <generated>                      [f672b4d3-781c-4c56-b6a0-f899f9d562a5, 02d94638-0158-409e-8ebd-fd9a4b8d113e]
+Actual:   ListSelectIterator<Ticket, Guid> []
+Failed HelpDesk.Tests.PriorityPageTests.CreateForm_StoresTheSelectedPriority [6 ms]
+Assert.Equal() Failure: Values differ
+Expected: High
+Actual:   Medium
+Failed HelpDesk.Tests.PriorityPageTests.Details_StaffCanRaisePriorityInTheLocalDemo [6 ms]
+Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(Microsoft.AspNetCore.Mvc.RedirectToPageResult)
+Actual:   typeof(Microsoft.AspNetCore.Mvc.RazorPages.PageResult)
+Failed HelpDesk.Tests.PriorityPageTests.CreateForm_RejectsAnUnknownPriorityAndStoresNothing [11 ms]
+Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(Microsoft.AspNetCore.Mvc.RazorPages.PageResult)
+Actual:   typeof(Microsoft.AspNetCore.Mvc.RedirectToPageResult)
+Failed HelpDesk.Tests.PriorityPageTests.Details_RejectedPriorityChangeLeavesTicketAlone [5 ms]
+Assert.False() Failure
+Expected: False
+Actual:   True
+Failed!  - Failed:     7, Passed:    77, Skipped:     0, Total:    84 - HelpDesk.Tests.dll (net10.0)
+
+c5-green (2076eb4)
+Passed!  - Failed:     0, Passed:    84, Skipped:     0, Total:    84 - HelpDesk.Tests.dll (net10.0)
+
+regression found while writing c4-green (not committed): priority column added only in InitializeSchema
+Failed HelpDesk.Tests.WorkflowPageTests.LegacyDatabaseCanRestartTwiceAndChangeWithoutInventingADeadline
+Microsoft.Data.Sqlite.SqliteException : SQLite Error 1: 'no such column: t.Priority'.
+Failed!  - Failed:     1, Passed:    76, Skipped:     0, Total:    77 - HelpDesk.Tests.dll (net10.0)
+
+fault 1 (disposable copy of 2076eb4): High limit 4 h -> 5 h
+Failed HelpDesk.Tests.PriorityEscalationTests.FirstResponseDeadlineDependsOnPriority(priority: High, hours: 4, ticks: 1, waiting: Overdue, replied: Late) [2 ms]
+Failed HelpDesk.Tests.PriorityEscalationTests.UnansweredTicketIsEscalatedAfterItsDeadline(priority: High, hours: 4, ticks: 1, escalated: True) [< 1 ms]
+Failed HelpDesk.Tests.PriorityEscalationTests.AnsweredTicketIsNotEscalatedEvenIfTheResponseWasLate [< 1 ms]
+Failed HelpDesk.Tests.PriorityPageTests.Dashboard_ListsEscalatedTicketsHighPriorityFirst [38 ms]
+Failed!  - Failed:     4, Passed:    80, Skipped:     0, Total:    84 - HelpDesk.Tests.dll (net10.0)
+
+fault 2 (disposable copy of 2076eb4): OrderByDescending(Priority) -> OrderBy(Priority)
+Failed HelpDesk.Tests.PriorityEscalationTests.EscalationQueueListsHighPriorityFirstThenOldestDeadline [29 ms]
+Failed HelpDesk.Tests.PriorityPageTests.Dashboard_ListsEscalatedTicketsHighPriorityFirst [44 ms]
+Failed!  - Failed:     2, Passed:    82, Skipped:     0, Total:    84 - HelpDesk.Tests.dll (net10.0)
+
+restored: Passed!  - Failed:     0, Passed:    84, Skipped:     0, Total:    84 - HelpDesk.Tests.dll (net10.0)
