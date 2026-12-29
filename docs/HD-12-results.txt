@@ -1,0 +1,58 @@
+HD-12 local output excerpts (SDK 10.0.405, Windows, SQLite file; paths omitted)
+
+health Red (e0f3b28)
+Failed HelpDesk.Tests.HealthCheckTests.Health_ReportsHealthyWhenTheDatabaseIsReachable [1 s]
+Expected: OK
+Actual:   NotFound
+Failed HelpDesk.Tests.HealthCheckTests.Health_ReportsUnhealthyWithoutDetailsWhenTheDatabaseIsUnreachable [87 ms]
+Expected: ServiceUnavailable
+Actual:   NotFound
+Failed!  - Failed:     2, Passed:    84, Skipped:     0, Total:    86 - HelpDesk.Tests.dll (net10.0)
+
+health Green (5e4611b)
+Passed!  - Failed:     0, Passed:    86, Skipped:     0, Total:    86 - HelpDesk.Tests.dll (net10.0)
+
+rollback check before the fix (HD-12 at 5e4611b, then main f50d745, then 5e4611b; one SQLite file)
+1) new version (HD-12) on an empty database
+  create 'A-new-High': HTTP 302
+  /health: 200
+  columns: ['Id', 'Status', 'Subject', 'Description', 'Category', 'Priority', 'AssignedStaff']
+  rows: [('A-new-High', 'Open', 'High')]
+2) rollback: old version (main f50d745) on the upgraded database
+  create 'B-old': HTTP 500
+  dashboard rows: 1
+  /Tickets/Dashboard: 200
+  columns: ['Id', 'Status', 'Subject', 'Description', 'Category', 'Priority', 'AssignedStaff']
+  rows: [('A-new-High', 'Open', 'High')]
+3) roll forward: new version again
+  dashboard rows: 1
+  /health: 200
+  columns: ['Id', 'Status', 'Subject', 'Description', 'Category', 'Priority', 'AssignedStaff']
+  rows: [('A-new-High', 'Open', 'High')]
+old version log: SQLite Error 19: 'NOT NULL constraint failed: Tickets.Priority'.
+
+rollback Red (e397c6a)
+Failed HelpDesk.Tests.PriorityPersistenceTests.FreshDatabase_AcceptsTicketsWrittenByThePreviousRelease [47 ms]
+Microsoft.Data.Sqlite.SqliteException : SQLite Error 19: 'NOT NULL constraint failed: Tickets.Priority'.
+Failed!  - Failed:     1, Passed:    86, Skipped:     0, Total:    87 - HelpDesk.Tests.dll (net10.0)
+
+rollback Green (9b73328)
+Passed!  - Failed:     0, Passed:    87, Skipped:     0, Total:    87 - HelpDesk.Tests.dll (net10.0)
+
+rollback check after the fix (9b73328 -> main f50d745 -> 9b73328)
+1) new version (HD-12) on an empty database
+  create 'A-new-High': HTTP 302
+  /health: 200
+  columns: ['Id', 'Status', 'Subject', 'Description', 'Category', 'Priority', 'AssignedStaff']
+  rows: [('A-new-High', 'Open', 'High')]
+2) rollback: old version (main f50d745) on the upgraded database
+  create 'B-old': HTTP 302
+  dashboard rows: 2
+  /Tickets/Dashboard: 200
+  columns: ['Id', 'Status', 'Subject', 'Description', 'Category', 'Priority', 'AssignedStaff']
+  rows: [('A-new-High', 'Open', 'High'), ('B-old', 'Open', 'Medium')]
+3) roll forward: new version again
+  dashboard rows: 2
+  /health: 200
+  columns: ['Id', 'Status', 'Subject', 'Description', 'Category', 'Priority', 'AssignedStaff']
+  rows: [('A-new-High', 'Open', 'High'), ('B-old', 'Open', 'Medium')]

@@ -35,4 +35,14 @@ app.UseAuthorization();
 
 app.MapRazorPages();
 
+// HD-12: smoke check for CI and operators. The body never includes paths or exception details.
+app.MapGet("/health", async (HelpDeskDbContext db, ILogger<Program> log) =>
+{
+    if (await db.Database.CanConnectAsync())
+        return Results.Text("Healthy");
+
+    log.LogWarning("Health check failed: the ticket database cannot be opened.");
+    return Results.Text("Unhealthy", statusCode: StatusCodes.Status503ServiceUnavailable);
+});
+
 app.Run();

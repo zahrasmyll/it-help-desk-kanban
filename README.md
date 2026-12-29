@@ -16,6 +16,7 @@ Built with ASP.NET Core Razor Pages (.NET 10), Entity Framework Core and SQLite.
 | HD-09 | Dashboard with counts by status and category, ticket list and filters |
 | HD-10 | This README and a Docker setup |
 | HD-11 | Ticket priority, priority-based first-response deadlines and an escalation list on the dashboard (change request CR-01) |
+| HD-12 | `GET /health` smoke check, rollback procedure and data compatibility ([docs/operations.md](docs/operations.md)) |
 
 ## Run with the .NET SDK
 
@@ -55,6 +56,7 @@ Open <http://localhost:8080>. Stop the container with `Ctrl+C`.
 - The image is built in two stages: the SDK image publishes the app, and only the published files go into the smaller ASP.NET runtime image.
 - The database is stored in the `helpdesk-data` volume (`/app/data/helpdesk.db` inside the container), so tickets survive a restart. Remove the volume to start over: `docker volume rm helpdesk-data`.
 - To use another port, change the left side of `--publish`, for example `--publish 5000:8080`.
+- This command is for trying the app (no container name, removed on stop). To run a versioned release that can be rolled back, follow [docs/operations.md](docs/operations.md#prepare-one-image-per-release).
 
 ### Workflow buttons in Docker
 
