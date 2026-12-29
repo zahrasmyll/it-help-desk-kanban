@@ -28,3 +28,14 @@ Each commit was pushed on its own (28 December 2026), so GitHub Actions ran once
 | HD-13-process-evidence | d883f77 | HD-11/HD-13: record the follow-up TDD cycle and DF-07 | [success](https://github.com/zahrasmyll/it-help-desk-kanban/actions/runs/52189161340) |
 
 Pull requests: #13 (HD-11 → main), #14 (HD-12, stacked on #13), #15 (HD-13, stacked on #14).
+
+## Review fix (29 December 2026)
+
+Mehmet Mert Yiğit's review of PR #13 found DF-08. The fix followed Red → Green and was merged up the stack.
+
+| Branch | Commit | Message | CI result |
+| --- | --- | --- | --- |
+| HD-11-priority-escalation | 1c969e5 | HD-11 Red: show the older-ticket note only when there is no deadline | [failure](https://github.com/zahrasmyll/it-help-desk-kanban/actions/runs/52599371128) |
+| HD-11-priority-escalation | 5084eb3 | HD-11 Green: attach the older-ticket note to the missing deadline, not to escalation | [success](https://github.com/zahrasmyll/it-help-desk-kanban/actions/runs/52599404550) |
+| HD-12-health-check | d443edc | Merge HD-11 review fix into HD-12 | [success](https://github.com/zahrasmyll/it-help-desk-kanban/actions/runs/52599434674) |
+| HD-13-process-evidence | 509c3b0 | HD-13: record the PR #13 review defect (DF-08) and its TDD cycle | [success](https://github.com/zahrasmyll/it-help-desk-kanban/actions/runs/52599466391) |
