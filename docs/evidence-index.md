@@ -20,7 +20,7 @@ Release for assessment: **to be tagged** (`v0.2.0` proposed) on the `main` merge
 | Delivery: setup guide, Docker | [README](../README.md), `Dockerfile` |
 | Health check, logs, rollback, data compatibility | [operations.md](operations.md) |
 | Reviews | Pull requests #2, #4, #6, #9, #10, #12 |
-| AI assistance | Assistance records in HD-08.md, HD-11.md, operations.md; PR #10 review states it was AI-assisted |
+| AI assistance | AI tools were used as an aid; all results were verified by running the tests. |
 
 ## TDD cycles (at least one per member)
 
