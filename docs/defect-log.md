@@ -73,6 +73,14 @@ Each entry is a real defect found in this repository, its CI history or a pull r
 - **Fix and regression test:** Red 0bdefed (`UndefinedPriorityIsRejectedOnChange`, 1 failed), Green 21161b4 (88 passed).
 - **Lesson:** every method that writes a validated field needs the same check; review each entry point, not only the form.
 
+## DF-08 · New tickets showed the "older ticket" note
+
+- **Found:** peer review of PR #13 by Mehmet Mert Yiğit (29 December 2026).
+- **Symptom:** the details page of a new ticket showed its deadline and also "Creation time unavailable for this older ticket."
+- **Root cause:** when the escalation badge was added in HD-11 (2076eb4), it was placed between the deadline check and its `else`, so the note followed "not escalated" instead of "no deadline". The page tests checked the page model, not the rendered HTML, so they did not see it.
+- **Fix and regression tests:** Red 1c969e5 (`DeadlineDisplayTests`, renders the page for a new ticket and for a ticket without a creation event; 1 failed), Green 5084eb3 (86 passed on HD-11).
+- **Lesson:** a change to a Razor view needs a test that reads the rendered HTML; inserting a block between `if` and `else` changes what the `else` belongs to.
+
 ## Controlled diagnostic exercises (not defects)
 
 | Exercise | Revision | Result |

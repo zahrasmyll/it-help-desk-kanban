@@ -48,7 +48,7 @@ Release for assessment: **to be tagged** (`v0.2.0` proposed) on the `main` merge
 | ≥ 80% line coverage of core logic | Domain: 103/103 lines (HD-11 revision) |
 | Fault injection | HD-08 and HD-11 exercises |
 | Genuine failed pipeline | DF-01 |
-| 3 defects analysed | 7 (DF-01 to DF-07) |
+| 3 defects analysed | 8 (DF-01 to DF-08; DF-08 found in peer review of PR #13) |
 | 2 process improvements with before/after evidence | PI-01, PI-02, PI-03 |
 | Health check, recovery/rollback | Done locally; Docker rollback pending |
 | Independent setup attempt | **Open** |
