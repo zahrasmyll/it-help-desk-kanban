@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
+builder.Services.AddSingleton(TimeProvider.System);
 
 var databasePath = DatabasePath.Resolve(
     builder.Configuration,

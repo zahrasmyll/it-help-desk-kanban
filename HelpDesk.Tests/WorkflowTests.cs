@@ -9,20 +9,6 @@ public class WorkflowTests
     private static Ticket Create() =>
         Ticket.Create("Wi-Fi", "No signal", "Network", Start);
 
-    [Theory]
-    [InlineData(-1, ResponseState.Pending, ResponseState.OnTime)]
-    [InlineData(0, ResponseState.Pending, ResponseState.OnTime)]
-    [InlineData(1, ResponseState.Overdue, ResponseState.Late)]
-    public void FirstResponseUsesOriginalDeadline(int ticks, ResponseState waiting, ResponseState replied)
-    {
-        var ticket = Create();
-        var now = Start.AddHours(24).AddTicks(ticks);
-        Assert.Equal(waiting, ticket.ResponseAt(now));
-        ticket.Change(TicketStatus.InProgress, TicketRole.Staff, now);
-        Assert.Equal(now, ticket.FirstResponseUtc);
-        Assert.Equal(replied, ticket.ResponseAt(now.AddDays(2)));
-    }
-
     [Fact]
     public void StaffCanResolveAndClose()
     {

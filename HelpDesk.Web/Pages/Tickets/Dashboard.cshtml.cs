@@ -9,11 +9,15 @@ namespace HelpDesk.Web.Pages.Tickets;
 public class DashboardModel : PageModel
 {
     private readonly HelpDeskDbContext _db;
+    private readonly TimeProvider _clock;
 
-    public DashboardModel(HelpDeskDbContext db)
+    public DashboardModel(HelpDeskDbContext db, TimeProvider? clock = null)
     {
         _db = db;
+        _clock = clock ?? TimeProvider.System;
     }
+
+    public IReadOnlyList<Ticket> EscalatedTickets { get; private set; } = new List<Ticket>();
 
     public IReadOnlyDictionary<TicketStatus, int> StatusCounts { get; private set; } =
         new Dictionary<TicketStatus, int>();
@@ -44,6 +48,8 @@ public class DashboardModel : PageModel
             .ToDictionary(
                 category => category,
                 category => tickets.Count(ticket => ticket.Category == category));
+
+        EscalatedTickets = Ticket.EscalationQueue(tickets, _clock.GetUtcNow());
 
         Tickets = tickets
             .Where(ticket => Status is null || ticket.Status == Status)

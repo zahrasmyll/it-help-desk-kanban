@@ -15,6 +15,7 @@ Built with ASP.NET Core Razor Pages (.NET 10), Entity Framework Core and SQLite.
 | HD-08 | Workflow: Open → In progress → Resolved → Closed, reopening, resolution history and first-response deadline |
 | HD-09 | Dashboard with counts by status and category, ticket list and filters |
 | HD-10 | This README and a Docker setup |
+| HD-11 | Ticket priority, priority-based first-response deadlines and an escalation list on the dashboard (change request CR-01) |
 
 ## Run with the .NET SDK
 

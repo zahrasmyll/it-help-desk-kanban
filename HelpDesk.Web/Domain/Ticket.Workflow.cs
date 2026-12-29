@@ -10,6 +10,13 @@ public sealed partial class Ticket
     public static readonly TimeSpan ResponseLimit = TimeSpan.FromHours(24);
     public static readonly TimeSpan ReopenWindow = TimeSpan.FromHours(48);
     public const int ReopenLimit = 2;
+
+    public static TimeSpan ResponseLimitFor(TicketPriority priority) => priority switch
+    {
+        TicketPriority.High => TimeSpan.FromHours(4),
+        TicketPriority.Low => TimeSpan.FromHours(72),
+        _ => ResponseLimit
+    };
     private readonly List<TicketEvent> _history = [];
 
     public IReadOnlyList<TicketEvent> History => _history.OrderBy(e => e.Step).ToArray();
@@ -22,10 +29,28 @@ public sealed partial class Ticket
     public DateTimeOffset? ResolvedUtc => LastResolution?.AtUtc;
     public string? Resolution => LastResolution?.Resolution;
 
+    public void ChangePriority(TicketPriority next, TicketRole role)
+    {
+        if (role != TicketRole.Staff)
+            throw new InvalidOperationException("Only staff can change the priority.");
+        if (Status is TicketStatus.Resolved or TicketStatus.Closed)
+            throw new InvalidOperationException("The priority cannot change after the ticket is resolved.");
+        Priority = next;
+    }
+
+    public DateTimeOffset? ResponseDueUtc => CreatedUtc + ResponseLimitFor(Priority);
+
+    public bool IsEscalated(DateTimeOffset now) => ResponseAt(now) == ResponseState.Overdue;
+
+    public static IReadOnlyList<Ticket> EscalationQueue(IEnumerable<Ticket> tickets, DateTimeOffset now) =>
+        tickets.Where(t => t.IsEscalated(now))
+            .OrderByDescending(t => t.Priority)
+            .ThenBy(t => t.ResponseDueUtc)
+            .ToList();
+
     public ResponseState ResponseAt(DateTimeOffset now)
     {
-        if (CreatedUtc is not { } created) return ResponseState.Unknown;
-        var deadline = created + ResponseLimit;
+        if (ResponseDueUtc is not { } deadline) return ResponseState.Unknown;
         if (FirstResponseUtc is { } first)
             return first <= deadline ? ResponseState.OnTime : ResponseState.Late;
         return now <= deadline ? ResponseState.Pending : ResponseState.Overdue;

@@ -34,7 +34,8 @@ public class CreateModel : PageModel
             ticket = Ticket.Create(
                 Input.Subject,
                 Input.Description,
-                Input.Category);
+                Input.Category,
+                priority: Input.Priority);
         }
         catch (ArgumentException ex) when (ex.ParamName == "subject")
         {
@@ -44,6 +45,11 @@ public class CreateModel : PageModel
         catch (ArgumentException ex) when (ex.ParamName == "category")
         {
             ModelState.AddModelError("Input.Category", ex.Message);
+            return Page();
+        }
+        catch (ArgumentException ex) when (ex.ParamName == "priority")
+        {
+            ModelState.AddModelError("Input.Priority", ex.Message);
             return Page();
         }
 
@@ -63,5 +69,7 @@ public class CreateModel : PageModel
 
         [Required, StringLength(80)]
         public string Category { get; set; } = string.Empty;
+
+        public TicketPriority Priority { get; set; } = TicketPriority.Medium;
     }
 }

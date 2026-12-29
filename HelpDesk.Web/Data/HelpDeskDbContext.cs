@@ -33,6 +33,10 @@ public sealed class HelpDeskDbContext : DbContext
         modelBuilder.Entity<Ticket>(entity =>
         {
             entity.HasKey(ticket => ticket.Id);
+            // No EF default value: Low is the enum's zero value and would be replaced by it.
+            entity.Property(ticket => ticket.Priority)
+                .HasConversion<string>()
+                .IsRequired();
             entity.Property(ticket => ticket.Status)
                 .HasConversion<string>()
                 .IsConcurrencyToken()

@@ -58,6 +58,40 @@ public partial class DetailsModel
         return RedirectToPage("./Details", new { id });
     }
 
+    public async Task<IActionResult> OnPostPriorityAsync(
+        [FromRoute] Guid id, TicketPriority? priority, TicketRole? role)
+    {
+        if (!LocalDemo) return StatusCode(StatusCodes.Status403Forbidden);
+
+        var ticket = await _db.Tickets.SingleOrDefaultAsync(t => t.Id == id);
+        if (ticket is null) return NotFound();
+        SupportTicket = ticket;
+
+        if (priority is not { } next || !Enum.IsDefined(next) || role is null)
+            return BadRequest();
+
+        try
+        {
+            ticket.ChangePriority(next, role.Value);
+        }
+        catch (InvalidOperationException error)
+        {
+            ModelState.AddModelError(string.Empty, error.Message);
+            return Page();
+        }
+
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return await ReloadConflictAsync(id);
+        }
+
+        return RedirectToPage("./Details", new { id });
+    }
+
     private async Task<IActionResult> ReloadConflictAsync(Guid id)
     {
         _db.ChangeTracker.Clear();
