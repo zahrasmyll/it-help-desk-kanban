@@ -56,6 +56,7 @@ Open <http://localhost:8080>. Stop the container with `Ctrl+C`.
 - The image is built in two stages: the SDK image publishes the app, and only the published files go into the smaller ASP.NET runtime image.
 - The database is stored in the `helpdesk-data` volume (`/app/data/helpdesk.db` inside the container), so tickets survive a restart. Remove the volume to start over: `docker volume rm helpdesk-data`.
 - To use another port, change the left side of `--publish`, for example `--publish 5000:8080`.
+- This command is for trying the app (no container name, removed on stop). To run a versioned release that can be rolled back, follow [docs/operations.md](docs/operations.md#prepare-one-image-per-release).
 
 ### Workflow buttons in Docker
 

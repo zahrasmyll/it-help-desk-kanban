@@ -15,7 +15,7 @@ The body never contains the database path or exception details. A failed check w
 
 ## Logs
 
-The app uses the default ASP.NET Core console logger. With Docker, read them with `docker logs helpdesk`; the CI job prints them after every run, also when a step fails. Unhandled exceptions are logged with their stack trace, for example the rollback defect below appeared as `SQLite Error 19: 'NOT NULL constraint failed: Tickets.Priority'`. Tickets contain synthetic data only; do not enter real personal data.
+The app uses the default ASP.NET Core console logger. With the README command the logs appear in the terminal; with a named container (see below) read them with `docker logs helpdesk`. The CI job prints them after every run, also when a step fails. Unhandled exceptions are logged with their stack trace, for example the rollback defect below appeared as `SQLite Error 19: 'NOT NULL constraint failed: Tickets.Priority'`. Tickets contain synthetic data only; do not enter real personal data.
 
 ## Releases
 
@@ -26,14 +26,44 @@ Release tags follow `vMAJOR.MINOR.PATCH` and point to a merge commit on `main` w
 | `v0.1.0` (proposed) | `f50d745` | HD-05 to HD-10 |
 | `v0.2.0` (proposed) | merge of HD-11 and HD-12 | Priority and escalation, health check |
 
-Tags are created after the pull requests are reviewed and merged. Build an image per release: `docker build --tag helpdesk:v0.2.0 .`
+Tags are created after the pull requests are reviewed and merged.
+
+### Prepare one image per release
+
+Run these in the repository folder. The previous release is built from its own revision in a separate folder (`git worktree`), so it does not disturb the main checkout.
+
+```bash
+git fetch origin
+# previous release (f50d745 until the v0.1.0 tag exists)
+git worktree add ../helpdesk-v0.1.0 f50d745
+docker build --tag helpdesk:v0.1.0 ../helpdesk-v0.1.0
+# current release, from the up-to-date main branch
+git switch main && git pull
+docker build --tag helpdesk:v0.2.0 .
+```
+
+`docker image ls helpdesk` should now list both tags. Remove the extra folder afterwards with `git worktree remove ../helpdesk-v0.1.0`.
+
+### Start a release so it can be rolled back
+
+The README command (`docker run --rm ... helpdesk`) is for trying the app: it has no container name and the container is deleted when it stops. For a release, start a named container in the background on the same volume and port:
+
+```bash
+docker run -d --name helpdesk --publish 8080:8080 --volume helpdesk-data:/app/data helpdesk:v0.2.0
+curl http://localhost:8080/health   # Healthy
+```
+
+If the app was started with the README command instead, stop it with `Ctrl+C` (the container is removed automatically) and continue at step 2.
 
 ## Rollback procedure
 
-1. Stop the running container: `docker stop helpdesk && docker rm helpdesk`.
-2. Keep the volume. Copy the database first: `docker run --rm -v helpdesk-data:/data -v "$PWD":/backup alpine cp /data/helpdesk.db /backup/helpdesk-before-rollback.db`.
-3. Start the previous image on the same volume: `docker run -d --name helpdesk -p 8080:8080 -v helpdesk-data:/app/data helpdesk:v0.1.0`.
-4. Check `GET /` and `GET /Tickets/Dashboard` (v0.1.0 has no `/health`).
+1. Stop and remove the running release: `docker stop helpdesk` then `docker rm helpdesk`. The volume is kept.
+2. Copy the database before changing versions: `docker run --rm --volume helpdesk-data:/data --volume "$PWD":/backup alpine cp /data/helpdesk.db /backup/helpdesk-before-rollback.db`.
+3. Start the previous image on the same volume: `docker run -d --name helpdesk --publish 8080:8080 --volume helpdesk-data:/app/data helpdesk:v0.1.0`.
+4. Check `GET /` and `GET /Tickets/Dashboard`, and create one ticket (v0.1.0 has no `/health`).
+5. To roll forward again, repeat step 1 and start `helpdesk:v0.2.0` with the command above; `/health` must return `Healthy`.
+
+To undo a rollback that went wrong, stop the container (step 1) and restore the copy: `docker run --rm --volume helpdesk-data:/data --volume "$PWD":/backup alpine cp /backup/helpdesk-before-rollback.db /data/helpdesk.db`.
 
 ## Data compatibility
 
@@ -55,7 +85,7 @@ Docker is not installed on the machine used, so the check ran the two versions w
 - **Fix (TDD):** Red e397c6a added `FreshDatabase_AcceptsTicketsWrittenByThePreviousRelease`, which failed with the same SQLite error. Green 9b73328 gives the column a database default and a sentinel, so EF still stores Low.
 - **Second attempt (9b73328):** the old release created a ticket (HTTP 302) and listed both. After rolling forward, both tickets were present, with priorities High and Medium, and `/health` returned 200.
 
-Pending: the same check with Docker images and a volume, and one independent setup attempt by a team member who did not write HD-11 or HD-12.
+**Pending:** the same rehearsal with the two Docker images and the volume, following the steps above, by a team member with Docker; and one independent setup attempt by a team member who did not write HD-11 or HD-12.
 
 ## Assistance record
 
