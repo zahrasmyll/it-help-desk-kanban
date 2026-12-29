@@ -23,13 +23,13 @@
         {
             <span> · Due @due.Value.ToString("u") (@ticket.Priority priority)</span>
         }
-        @if (ticket.IsEscalated(now))
-        {
-            <span class="badge bg-danger ms-1">Escalated</span>
-        }
         else
         {
             <span> · Creation time unavailable for this older ticket.</span>
+        }
+        @if (ticket.IsEscalated(now))
+        {
+            <span class="badge bg-danger ms-1">Escalated</span>
         }
     </p>
     @if (ticket.Resolution is not null)
