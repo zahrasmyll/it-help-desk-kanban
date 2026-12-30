@@ -1,6 +1,6 @@
 # IT Help Desk — Flow measures, bottleneck and process improvements
 
-Data: git commit times and GitHub pull request timestamps (UTC), read on 28 December 2026. The GitHub Projects board history was not available to the script, so board columns are reconstructed from these events.
+Data: git commit times and GitHub pull request timestamps (UTC), read on 28 December 2026; HD-11 to HD-13 added on 31 December 2026. The GitHub Projects board history was not available to the script, so board columns are reconstructed from these events.
 
 ## Measurement points
 
@@ -25,6 +25,16 @@ Data: git commit times and GitHub pull request timestamps (UTC), read on 28 Dece
 | HD-08 | Aykhan | 16 min | 31 min | 47 min | 21 min |
 | HD-10 | Zehra | 1 min | 4 min | 5 min | 3 min |
 
+## Work items HD-11 to HD-13
+
+| Item | Owner | In progress | In review | Cycle time | Review wait (opened → first review) | Reviewer |
+| --- | --- | --- | --- | --- | --- | --- |
+| HD-11 (#13) | Büşra | 30 min | 1 d 20 h 26 min | 1 d 20 h 56 min | 1 d 20 h 16 min | Mert: comment (DF-08), then approval on the merged head 5084eb3 |
+| HD-12 (#14) | Büşra | 19 min | 1 d 20 h 39 min | 1 d 20 h 59 min | 1 d 20 h 20 min | Zahra: changes requested, then approval on the merged head ec532d0 |
+| HD-13 (#15) | Büşra | 11 min | 2 d 9 h 55 min | 2 d 10 h 7 min | none before merge | Aykhan: merged without review; post-merge review 30 Dec 21:09 UTC |
+
+The HD-11 to HD-13 commits are seconds apart (for example Red 5931e91 and Green 55e2d72 are 19 s apart), so they record the order of the cycles but not how long the work took. "In progress" is therefore not meaningful for these items; the review columns are.
+
 ## Throughput and work in progress
 
 | Week (Mon–Sun) | Items done |
@@ -32,10 +42,10 @@ Data: git commit times and GitHub pull request timestamps (UTC), read on 28 Dece
 | 30 Nov – 6 Dec | 0 |
 | 7 – 13 Dec | 0 |
 | 14 – 20 Dec | 6 (all on 17 Dec) |
+| 21 – 27 Dec | 0 |
+| 28 Dec – 3 Jan | 3 (HD-11, HD-12 on 29 Dec; HD-13 on 30 Dec) |
 
-Maximum work in progress at any moment: 2 items In progress and 2 items In review, so the column limits in the Kanban policy (2 and 2) were not exceeded. Work item age today: no item is open.
-
-HD-11, HD-12 and HD-13 are on local branches (28 Dec) and enter In review when their pull requests are opened. They will be measured the same way after merging.
+Up to 20 December the maximum work in progress was 2 items In progress and 2 items In review, within the column limits in the Kanban policy (2 and 2). **From 28 to 29 December the In review limit was exceeded:** pull requests #13, #14 and #15 were opened together as a stack and were all In review for 1 d 20 h. Work item age on 31 December: no item is open.
 
 ## Observed bottleneck: review
 
@@ -64,6 +74,12 @@ From 6 to 17 December, HD-05 waited 10 days 20 hours for review. No other item s
 - **Before:** rollback check failed (HTTP 500).
 - **After:** rollback check passed; the test runs in CI on every push.
 
+### Policy deviation · PR #15 merged without review
+
+- **What happened:** PR #15 (HD-13) was merged on 30 Dec at 09:33 UTC with no review, against OR-01 and the review policy. This is a different case from PR #9: #9 had an approval on an older commit, #15 had none.
+- **Action:** Aykhan added a [post-merge review](https://github.com/zahrasmyll/it-help-desk-kanban/pull/15#issuecomment-8234756707) on 30 Dec at 21:09 UTC. It states that it is a later check and not a retroactive approval, and lists three documentation fixes, made in the follow-up pull request.
+- **Lesson:** a stacked pull request should be merged only after its own approval, also when the pull requests below it were approved. The next step is to protect `main` so that a merge needs one approval.
+
 ## Improvement for the next items
 
-Commits should follow the work, not the end of it, so that the In progress column is visible. HD-11 shows the intended pattern: twelve commits, each Red and Green separate.
+Commits should follow the work, not the end of it, so that the In progress column is visible. HD-11 keeps each Red and Green in its own commit with its own CI run, but the commit times show that the cycles were committed in one batch. Open no more than two pull requests at a time, so that the In review limit holds.
