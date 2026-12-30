@@ -47,6 +47,16 @@ public class PriorityEscalationTests
     }
 
     [Fact]
+    public void UndefinedPriorityIsRejectedOnChange()
+    {
+        var ticket = Create(TicketPriority.Low);
+
+        Assert.Throws<ArgumentException>(() =>
+            ticket.ChangePriority((TicketPriority)99, TicketRole.Staff));
+        Assert.Equal(TicketPriority.Low, ticket.Priority);
+    }
+
+    [Fact]
     public void RequesterCannotChangePriority()
     {
         var ticket = Create(TicketPriority.Low);

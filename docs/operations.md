@@ -86,7 +86,3 @@ Docker is not installed on the machine used, so the check ran the two versions w
 - **Second attempt (9b73328):** the old release created a ticket (HTTP 302) and listed both. After rolling forward, both tickets were present, with priorities High and Medium, and `/health` returned 200.
 
 **Pending:** the same rehearsal with the two Docker images and the volume, following the steps above, by a team member with Docker; and one independent setup attempt by a team member who did not write HD-11 or HD-12.
-
-## Assistance record
-
-Claude (Anthropic) assisted with the health check, the rollback check script, the fix and this document. All results above are from real local runs on 28 December 2026.
