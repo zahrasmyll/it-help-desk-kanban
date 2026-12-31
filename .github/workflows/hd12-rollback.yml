@@ -1,0 +1,133 @@
+name: HD-12 Docker rollback rehearsal
+on:
+  push:
+    branches: [verification/HD-12-docker-rollback]
+    paths: ['.github/workflows/hd12-rollback.yml']
+permissions:
+  contents: read
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build both tagged releases from verified commits
+        run: |
+          set -euo pipefail
+          docker --version
+          for tag in v0.1.0 v0.2.0; do
+            sha=$(git rev-parse "$tag^{commit}")
+            echo "$tag $sha"
+            case "$tag" in
+              v0.1.0) test "$sha" = f50d745028268ffcfb91e8c6c5a30e2bab4fba0b ;;
+              v0.2.0) test "$sha" = 747f5e3bba7a0f5f59061049785bc811a44d9e28 ;;
+            esac
+            git worktree add --detach "$RUNNER_TEMP/$tag" "$sha"
+            docker build -t "helpdesk:$tag" "$RUNNER_TEMP/$tag"
+          done
+          docker image ls helpdesk
+      - name: Create, back up, roll back, write, roll forward and verify both tickets
+        run: |
+          python3 -u - <<'PY'
+          import http.cookiejar, os, pathlib, re, sqlite3, subprocess, time
+          import urllib.request as web
+          from urllib.parse import urlencode, urlparse
+          from html.parser import HTMLParser
+
+          root = "http://127.0.0.1:8080"
+          volume = "hd12-" + os.environ["GITHUB_RUN_ID"]
+          name = volume + "-web"
+          folder = pathlib.Path(os.environ["RUNNER_TEMP"]) / "snapshots"
+          folder.mkdir()
+          summary = pathlib.Path(os.environ["GITHUB_STEP_SUMMARY"])
+          def note(text):
+              print(text)
+              with summary.open("a") as out:
+                  print(text, file=out)
+          def docker(*args):
+              subprocess.run(["docker", *args], check=True)
+          def start(tag):
+              global client
+              client = web.build_opener(web.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+              docker("run", "-d", "--name", name, "-p", "127.0.0.1:8080:8080",
+                     "-v", volume + ":/app/data", "helpdesk:" + tag)
+              for _ in range(60):
+                  try:
+                      get("/")
+                      break
+                  except OSError:
+                      time.sleep(1)
+              else:
+                  raise TimeoutError(tag)
+              get("/Tickets/Dashboard")
+              note("- " + tag + " home and dashboard HTTP 200")
+              if tag == "v0.2.0":
+                  assert get("/health") == "Healthy"
+                  note("- /health HTTP 200 Healthy")
+          def get(path):
+              with client.open(root + path, timeout=8) as r:
+                  assert r.status == 200 and r.geturl() == root + path
+                  return r.read().decode()
+          def stop():
+              docker("stop", name)
+              docker("rm", name)
+          class Form(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == "input" and a.get("name") == "__RequestVerificationToken":
+                      self.token = a["value"]
+          def create(subject, high=False):
+              form = Form()
+              form.feed(get("/Tickets/Create"))
+              data = {"__RequestVerificationToken":form.token, "Input.Subject":subject,
+                      "Input.Category":"Network", "Input.Description":"Synthetic rollback check"}
+              if high:
+                  data["Input.Priority"] = "High"
+              with client.open(root + "/Tickets/Create", urlencode(data).encode(), timeout=10) as r:
+                  path = urlparse(r.geturl()).path
+                  assert r.status == 200 and path.startswith("/Tickets/Details/"), path
+                  assert subject in r.read().decode()
+              note("- Created " + subject + " and opened its details")
+              return path
+          def check(path, subject, priority=None):
+              details = get(path)
+              assert subject in details and subject in get("/Tickets/Dashboard")
+              if priority:
+                  assert re.search(r'>Priority</dt>\s*<dd[^>]*>' + priority + r'</dd>', details)
+              note("- Verified " + subject + " in dashboard and original details URL" +
+                   (", priority " + priority if priority else ""))
+          def snapshot(filename, expected):
+              docker("run", "--rm", "-v", volume + ":/data:ro", "-v", str(folder) + ":/backup",
+                     "--entrypoint", "cp", "helpdesk:v0.2.0", "/data/helpdesk.db", "/backup/" + filename)
+              db = sqlite3.connect((folder / filename).as_uri() + "?mode=ro", uri=True)
+              assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+              rows = db.execute("SELECT Subject, Priority FROM Tickets ORDER BY Subject").fetchall()
+              db.close()
+              assert rows == expected, rows
+              note("- " + filename + " integrity OK, rows " + str(rows))
+          a, b = "A-new-High", "B-old"
+          note("## HD-12 Docker rehearsal on a single isolated volume")
+          try:
+              start("v0.2.0")
+              first = create(a, high=True)
+              check(first, a, "High")
+              stop()
+              snapshot("before-rollback.db", [(a, "High")])
+              start("v0.1.0")
+              check(first, a)
+              second = create(b)
+              check(second, b)
+              stop()
+              start("v0.2.0")
+              check(first, a, "High")
+              check(second, b, "Medium")
+              stop()
+              snapshot("after-forward.db", [(a, "High"), (b, "Medium")])
+              note("**PASS** Both releases wrote to the same volume. Both ticket IDs and expected priorities survived.")
+          except Exception:
+              subprocess.run(["docker", "logs", "--tail", "30", name])
+              raise
+          PY
