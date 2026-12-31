@@ -43,7 +43,7 @@ flowchart LR
 | Reopen ticket | UR-05, SR-14 |
 | Assign ticket | UR-03, SR-09 to SR-11 |
 | Change status | UR-04, SR-12, SR-13, SR-23 |
-| Change priority | SR-17, SR-23 |
+| Change priority | SR-16, SR-17, SR-23 |
 | View dashboard / escalated tickets | UR-06, UR-07, SR-07, SR-08, SR-19 |
 | Check health | SR-21 |
 

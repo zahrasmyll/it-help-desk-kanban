@@ -10,6 +10,8 @@ Each entry is a real defect found in this repository, its CI history or a pull r
 | DF-04 | 28 Dec 2026 | Integration / persistence | Medium | Existing regression test |
 | DF-05 | 28 Dec 2026 | Persistence / deployment | High | Rollback check |
 | DF-06 | 28 Dec 2026 | Requirement change not propagated to the UI | Medium | Reading the page during HD-11 |
+| DF-07 | 28 Dec 2026 | Validation missing at one entry point | Low | Self-review before PR #13 |
+| DF-08 | 29 Dec 2026 | View logic (`if`/`else` pairing) | Medium | PR review (#13) |
 
 ## DF-01 · HD-07 evidence workflow failed on two coverage files
 

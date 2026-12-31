@@ -23,8 +23,8 @@ Release tags follow `vMAJOR.MINOR.PATCH` and point to a merge commit on `main` w
 
 | Tag | Revision | Content |
 | --- | --- | --- |
-| `v0.1.0` (proposed) | `f50d745` | HD-05 to HD-10 |
-| `v0.2.0` (proposed) | merge of HD-11 and HD-12 | Priority and escalation, health check |
+| `v0.1.0` | `f50d745` | HD-05 to HD-10 |
+| `v0.2.0` | `747f5e3` | HD-11 priority and escalation, HD-12 health check and rollback, HD-13 process evidence |
 
 Tags are created after the pull requests are reviewed and merged.
 
@@ -34,8 +34,8 @@ Run these in the repository folder. The previous release is built from its own r
 
 ```bash
 git fetch origin
-# previous release (f50d745 until the v0.1.0 tag exists)
-git worktree add ../helpdesk-v0.1.0 f50d745
+# previous release
+git worktree add ../helpdesk-v0.1.0 v0.1.0
 docker build --tag helpdesk:v0.1.0 ../helpdesk-v0.1.0
 # current release, from the up-to-date main branch
 git switch main && git pull
@@ -85,4 +85,6 @@ Docker is not installed on the machine used, so the check ran the two versions w
 - **Fix (TDD):** Red e397c6a added `FreshDatabase_AcceptsTicketsWrittenByThePreviousRelease`, which failed with the same SQLite error. Green 9b73328 gives the column a database default and a sentinel, so EF still stores Low.
 - **Second attempt (9b73328):** the old release created a ticket (HTTP 302) and listed both. After rolling forward, both tickets were present, with priorities High and Medium, and `/health` returned 200.
 
-**Pending:** the same rehearsal with the two Docker images and the volume, following the steps above, by a team member with Docker; and one independent setup attempt by a team member who did not write HD-11 or HD-12.
+**Pending:** the same rehearsal with the two Docker images and the volume, following the steps above, by a team member with Docker.
+
+**Independent setup:** done by Aykhan on 30 December 2026 (fresh clone of 747f5e3, macOS arm64, .NET SDK 10.0.405): the README steps worked without source changes, `GET /` and `GET /health` returned 200 and all 90 tests passed. See the [PR #15 comment](https://github.com/zahrasmyll/it-help-desk-kanban/pull/15#issuecomment-8234756707).

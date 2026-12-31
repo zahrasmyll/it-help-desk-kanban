@@ -2,7 +2,7 @@
 
 Repository: https://github.com/zahrasmyll/it-help-desk-kanban (private; instructor read access required).  
 Method: Kanban. Team: Zahra Ismayilli, Mehmet Mert Yiğit, Aykhan Bakhshizada, Büşra Pehlivanlar.  
-Release for assessment: **to be tagged** (`v0.2.0` proposed) on the `main` merge commit after HD-11, HD-12 and HD-13 are reviewed and merged. Until then the last release candidate is `main` at f50d745.
+Release for assessment: tag `v0.2.0` on 747f5e3 (merge of PR #15; CI run [52722093611](https://github.com/zahrasmyll/it-help-desk-kanban/actions/runs/52722093611)). Previous release: `v0.1.0` on f50d745.
 
 | Evidence | Where |
 | --- | --- |
@@ -19,7 +19,7 @@ Release for assessment: **to be tagged** (`v0.2.0` proposed) on the `main` merge
 | Defect learning | [defect-log.md](defect-log.md) |
 | Delivery: setup guide, Docker | [README](../README.md), `Dockerfile` |
 | Health check, logs, rollback, data compatibility | [operations.md](operations.md) |
-| Reviews | Pull requests #2, #4, #6, #9, #10, #12 |
+| Reviews | Pull requests #2, #4, #6, #9, #10, #12, #13 (found DF-08), #14 (changes requested, then approved); #15 post-merge review only (see flow-metrics.md) |
 | AI assistance | AI tools were used as an aid; all results were verified by running the tests. |
 
 ## TDD cycles (at least one per member)
@@ -41,7 +41,7 @@ Release for assessment: **to be tagged** (`v0.2.0` proposed) on the `main` merge
 | 2 form-based specifications, 1 decision table, 3 scenarios | Done (requirements.md §8 to §10) |
 | Use case, class, 2 sequence (1 failure path), state diagram | Done (uml.md) |
 | 2 elicitation techniques, one with direct stakeholder interaction | **Open:** document analysis done; role-player interview pending |
-| Independent requirement review | **Open** |
+| Independent requirement review (external role-player) | **Open** |
 | 2 meaningful changes, one affecting an implemented rule | CR-01 (changes SR-15), CR-02 |
 | max(5, team size) TDD cycles, each member at least one | 4 members, more than 5 cycles |
 | 3 integration tests, 3 acceptance scenarios | SQLite integration tests (TicketPersistence, TicketSchema, WorkflowPersistence, PriorityPersistence, HealthCheck); scenarios S1 to S3 |
@@ -50,9 +50,9 @@ Release for assessment: **to be tagged** (`v0.2.0` proposed) on the `main` merge
 | Genuine failed pipeline | DF-01 |
 | 3 defects analysed | 8 (DF-01 to DF-08; DF-08 found in peer review of PR #13) |
 | 2 process improvements with before/after evidence | PI-01, PI-02, PI-03 |
-| Health check, recovery/rollback | Done locally; Docker rollback pending |
-| Independent setup attempt | **Open** |
-| Release tag tied to CI | **Open** until merge |
+| Health check, recovery/rollback | Done with `dotnet run`; **open:** rollback rehearsal with Docker images |
+| Independent setup attempt | Done by Aykhan on 30 Dec: fresh clone of 747f5e3 on macOS arm64, README steps without source changes, `/` and `/health` 200, 90/90 tests ([PR #15 comment](https://github.com/zahrasmyll/it-help-desk-kanban/pull/15#issuecomment-8234756707)) |
+| Release tag tied to CI | `v0.1.0` (f50d745), `v0.2.0` (747f5e3), both with passing CI on `main` |
 
 ## Known limitations
 
