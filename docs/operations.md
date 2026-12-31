@@ -77,7 +77,7 @@ Schema changes are additive only. Startup adds missing columns and tables and ne
 
 Replacing the image does not reverse a schema change: after a rollback the `Priority` column stays. Rolling forward again keeps the priorities set before the rollback, and tickets created by the old release are Medium.
 
-## Rollback check (local)
+## Rollback check 1: two releases with `dotnet run`
 
 Docker is not installed on the machine used, so the check ran the two versions with `dotnet run` against one SQLite file: HD-12, then `main` at f50d745, then HD-12 again.
 
@@ -85,6 +85,13 @@ Docker is not installed on the machine used, so the check ran the two versions w
 - **Fix (TDD):** Red e397c6a added `FreshDatabase_AcceptsTicketsWrittenByThePreviousRelease`, which failed with the same SQLite error. Green 9b73328 gives the column a database default and a sentinel, so EF still stores Low.
 - **Second attempt (9b73328):** the old release created a ticket (HTTP 302) and listed both. After rolling forward, both tickets were present, with priorities High and Medium, and `/health` returned 200.
 
-**Pending:** the same rehearsal with the two Docker images and the volume, following the steps above, by a team member with Docker.
+## Rollback check 2: Docker images in GitHub Actions
+
+Done by Zahra on 31 December 2026, on the branch `verification/HD-12-docker-rollback` (workflow `.github/workflows/hd12-rollback.yml`, `main` not changed).
+
+- Both images were built from the tags, after checking that `v0.1.0` is f50d745 and `v0.2.0` is 747f5e3.
+- One volume was used throughout: `v0.2.0` created a High ticket → stopped → database copied and checked (`PRAGMA integrity_check` ok) → `v0.1.0` showed the ticket and created a second one → `v0.2.0` again showed both, with priorities High and Medium, at their original detail URLs; `/health` returned `Healthy`.
+- **First attempt failed** ([run 52970233701](https://github.com/zahrasmyll/it-help-desk-kanban/actions/runs/52970233701)) in the backup step: the copy was made with the app image, whose non-root user could not write to the runner's folder. Fixed in dda82c2 by streaming the file out of a read-only volume. The documented `alpine` command runs as root and is not affected.
+- **Second attempt passed** ([run 52970416708](https://github.com/zahrasmyll/it-help-desk-kanban/actions/runs/52970416708)).
 
 **Independent setup:** done by Aykhan on 30 December 2026 (fresh clone of 747f5e3, macOS arm64, .NET SDK 10.0.405): the README steps worked without source changes, `GET /` and `GET /health` returned 200 and all 90 tests passed. See the [PR #15 comment](https://github.com/zahrasmyll/it-help-desk-kanban/pull/15#issuecomment-8234756707).

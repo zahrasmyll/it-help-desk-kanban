@@ -45,7 +45,7 @@ The HD-11 to HD-13 commits are seconds apart (for example Red 5931e91 and Green 
 | 21 – 27 Dec | 0 |
 | 28 Dec – 3 Jan | 3 (HD-11, HD-12 on 29 Dec; HD-13 on 30 Dec) |
 
-Up to 20 December the maximum work in progress was 2 items In progress and 2 items In review, within the column limits in the Kanban policy (2 and 2). **From 28 to 29 December the In review limit was exceeded:** pull requests #13, #14 and #15 were opened together as a stack and were all In review for 1 d 20 h. Work item age on 31 December: no item is open.
+Up to 20 December the maximum work in progress was 2 items In progress and 2 items In review, within the column limits in the Kanban policy (2 and 2). **From 27 Dec 23:37 to 29 Dec 20:04 UTC (28–29 December in Türkiye) the In review limit was exceeded:** pull requests #13, #14 and #15 were opened together as a stack and were all In review for 1 d 20 h. Work item age on 31 December: no item is open.
 
 ## Observed bottleneck: review
 

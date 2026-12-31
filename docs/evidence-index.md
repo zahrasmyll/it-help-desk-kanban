@@ -50,13 +50,12 @@ Release for assessment: tag `v0.2.0` on 747f5e3 (merge of PR #15; CI run [527220
 | Genuine failed pipeline | DF-01 |
 | 3 defects analysed | 8 (DF-01 to DF-08; DF-08 found in peer review of PR #13) |
 | 2 process improvements with before/after evidence | PI-01, PI-02, PI-03 |
-| Health check, recovery/rollback | Done with `dotnet run`; **open:** rollback rehearsal with Docker images |
+| Health check, recovery/rollback | Done: with `dotnet run` (28 Dec) and with Docker images in GitHub Actions by Zahra ([run 52970416708](https://github.com/zahrasmyll/it-help-desk-kanban/actions/runs/52970416708), 31 Dec) |
 | Independent setup attempt | Done by Aykhan on 30 Dec: fresh clone of 747f5e3 on macOS arm64, README steps without source changes, `/` and `/health` 200, 90/90 tests ([PR #15 comment](https://github.com/zahrasmyll/it-help-desk-kanban/pull/15#issuecomment-8234756707)) |
 | Release tag tied to CI | `v0.1.0` (f50d745), `v0.2.0` (747f5e3), both with passing CI on `main` |
 
 ## Known limitations
 
-- Most work happened between 16 and 17 December; flow measures are based on six items and one afternoon. This limits what cycle time and throughput can show.
+- Flow measures are based on nine items: six on 17 December and three between 28 and 30 December (UTC). This limits what cycle time and throughput can show.
 - The client is simulated. Rule values marked "proposed default" have not been reviewed by anyone outside the team.
 - There is no login. Role-based actions work only in the local demo, so the Docker container cannot demonstrate the workflow buttons.
-- The rollback check ran with `dotnet run`, not with Docker images.
