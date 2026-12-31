@@ -100,8 +100,11 @@ jobs:
               note("- Verified " + subject + " in dashboard and original details URL" +
                    (", priority " + priority if priority else ""))
           def snapshot(filename, expected):
-              docker("run", "--rm", "-v", volume + ":/data:ro", "-v", str(folder) + ":/backup",
-                     "--entrypoint", "cp", "helpdesk:v0.2.0", "/data/helpdesk.db", "/backup/" + filename)
+              # The app user can read the stopped database. Let the runner own the backup file.
+              with (folder / filename).open("xb") as backup:
+                  subprocess.run(["docker", "run", "--rm", "-v", volume + ":/data:ro",
+                                  "--entrypoint", "cat", "helpdesk:v0.2.0", "/data/helpdesk.db"],
+                                 stdout=backup, check=True)
               db = sqlite3.connect((folder / filename).as_uri() + "?mode=ro", uri=True)
               assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
               rows = db.execute("SELECT Subject, Priority FROM Tickets ORDER BY Subject").fetchall()
