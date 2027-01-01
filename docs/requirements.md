@@ -1,7 +1,7 @@
 # IT Help Desk — Software Requirements Specification
 
-Version: 1.0 draft  
-Status: Draft. Independent review with a role-player is still pending (see §10).  
+Version: 1.1  
+Status: Independent review completed on 31 December 2026 (see §11). This revision documents v0.2.0.  
 Structure: educational adaptation of the Chapter 4 (Sommerville) SRS outline.
 
 ## 1. Introduction
@@ -20,13 +20,13 @@ A university IT unit receives support requests. The prototype lets a requester c
 
 ### 1.3 Client
 
-The client is **simulated**: the role of a university IT coordinator, played by the team. No real organization was involved and no client meeting is claimed. The topic description in the course brief is the only external source.
+The team initially modelled a university IT coordinator from the course brief. An independent student from another group later acted as this simulated client and discussed the written review with the team. No university commissioned the system.
 
 ## 2. Stakeholders
 
 | Role | Goal | Uses the system | Decision authority | Contact |
 | --- | --- | --- | --- | --- |
-| IT coordinator (simulated client) | Requests are answered in time; overdue work is visible | Dashboard | Approves scope and rule values | Team role-player |
+| IT coordinator (simulated client) | Requests are answered in time; overdue work is visible | Dashboard | Advises on scope and rule values | Independent student role-player |
 | IT staff member | Clear queue; only valid changes possible | Details page, dashboard | None on rules | Team role-player |
 | Requester (student or employee) | Report a problem and see its status | Create and details pages | None | Not contacted |
 | Course instructor | Process, TDD and CI evidence; issues change challenges | Repository and CI | Approves scope and changes | Course channel |
@@ -39,10 +39,10 @@ The client is **simulated**: the role of a university IT coordinator, played by 
 | Term | Meaning |
 | --- | --- |
 | Ticket | One support request with subject, description, category, priority, status and history |
-| First response | The first change of a ticket to InProgress |
-| Response deadline | Creation time plus the limit of the ticket's priority (SR-15 v2) |
+| First response | First change to InProgress. Measures work starting, even if the requester has received no message. |
+| Response deadline | Creation time plus the current priority limit, in elapsed UTC hours including weekends and holidays (SR-15 v2) |
 | Escalated | No first response yet and the response deadline has passed (SR-18) |
-| Local demo | Development environment and a loopback client address; required for role-based actions because there is no login |
+| Local demo | Development environment and a loopback client address; required for status and priority changes. Assignment has no such guard |
 | Simulated role | Staff or Requester as chosen by the button that sends the request in the local demo |
 
 ## 4. Requirements elicitation and analysis
@@ -51,9 +51,9 @@ The client is **simulated**: the role of a university IT coordinator, played by 
 | --- | --- | --- | --- |
 | Document analysis: course brief, Topic 4 | Done | Core scope, key rules, change challenge | Ticket creation, classification, assignment, transitions, reopening limits, response deadlines, CR-01 |
 | Scenario walk-through within the team | Done during HD-05 to HD-11, recorded in the HD documents and PR reviews | Normal flows and boundaries | SR-01 to SR-20, boundary instants in tests |
-| Interview with an independent role-player (another team or the instructor) | **Pending** | Questions in §10 | — |
+| Written review and direct discussion with an independent student playing the coordinator | 31 Dec 2026 | Five questions in §11 | [Findings and release dispositions](client-review.md), SR-12 to SR-19, SR-23 |
 
-The brief requires one technique with direct stakeholder interaction. That interview has not taken place. The rule values marked "proposed default" are team assumptions until it does.
+The coordinator supported the numeric limits and identified risks in calendar rules, early closure and access. The existing release still counts elapsed hours. The proposed changes and open operational questions are recorded separately in §11.
 
 **Resolved ambiguity.** The brief says "response deadlines" without defining a response. The team defined the first response as the first move to InProgress (HD-08). A comment or assignment does not count, because the prototype records neither as a status event.
 
@@ -86,12 +86,12 @@ Classification: all SR are system level. "F" = functional, "NF" = non-functional
 | SR-09 | F | A ticket shall have an optional assigned staff member. Existing databases shall be upgraded in place without losing tickets. | Team (HD-07, #7) | Ownership; keep data | Must | UR-03 | Implemented | 1 | TicketSchemaTests |
 | SR-10 | F | Staff shall assign a nonblank name to an Open ticket from its details page; a missing ticket shall return Not Found. | Team (HD-07, #7) | Ownership | Must | SR-09 | Implemented | 1 | TicketAssignmentPageTests |
 | SR-11 | F | Empty names and any assignment to a ticket that is not Open shall be rejected, leaving the ticket unchanged. | Team (HD-07, #7) | Valid ownership only | Must | SR-10 | Implemented | 1 | TicketAssignmentTests, TicketAssignmentPageTests |
-| SR-12 | F | Status changes shall follow the decision table in §8. Closed is final. Rejected changes shall not alter status or history. | Proposed default (HD-08, #8) | Transition permissions from the brief | Must | UR-04, UR-05 | Implemented, values pending review | 1 | WorkflowTests |
-| SR-13 | F | Resolving shall require a nonblank resolution, stored trimmed with the UTC time of the change. | Proposed default (HD-08, #8) | Resolution criteria | Must | SR-12 | Implemented | 1 | WorkflowTests, WorkflowPersistenceTests |
-| SR-14 | F | Only the requester shall reopen a Resolved ticket, at most twice, each time within 48 hours of the latest resolution (inclusive). | Proposed default (HD-08, #8) | Reopening limits | Must | SR-12 | Implemented, values pending review | 1 | ReopenTests |
+| SR-12 | F | Status changes shall follow the decision table in §8. Closed is final. Rejected changes shall not alter status or history. | HD-08 (#8), see §11 | Transition permissions from the brief | Must | UR-04, UR-05 | Implemented, limits in §11 | 1 | WorkflowTests |
+| SR-13 | F | Resolving shall require a nonblank resolution, stored trimmed with the UTC time of the change. | HD-08 (#8), see §11 | Resolution criteria | Must | SR-12 | Implemented | 1 | WorkflowTests, WorkflowPersistenceTests |
+| SR-14 | F | Only the requester shall reopen a Resolved ticket, at most twice, each time within 48 hours of the latest resolution (inclusive). | HD-08 (#8), see §11 | Reopening limits | Must | SR-12 | Implemented, limits in §11 | 1 | ReopenTests |
 | SR-15 | F | v1: first response within 24 hours of creation. **v2:** 4 hours for High, 24 for Medium, 72 for Low; a response exactly at the deadline is on time. | v1 HD-08; v2 CR-01 | Response deadlines | Must | SR-16 | v2 implemented | 2 | PriorityEscalationTests |
 | SR-16 | F | Every ticket shall have a priority Low, Medium or High, Medium by default; an undefined value shall be rejected and nothing stored. | CR-01 (HD-11) | Basis of SR-15 v2 | Must | UR-01 | Implemented | 1 | PriorityEscalationTests, PriorityPageTests |
-| SR-17 | F | Only staff shall change the priority, and only while the ticket is Open or InProgress; a rejected change shall leave the ticket unchanged. | CR-01 (HD-11) | Requesters cannot self-escalate | Must | SR-16 | Implemented | 1 | PriorityEscalationTests, PriorityPageTests |
+| SR-17 | F | Only staff shall change the priority, and only while the ticket is Open or InProgress; a rejected change shall leave the ticket unchanged. | CR-01 (HD-11) | Staff control changes after submission. Requesters can choose High at creation | Must | SR-16 | Implemented | 1 | PriorityEscalationTests, PriorityPageTests |
 | SR-18 | F | A ticket without a first response shall be escalated once its deadline has passed; a ticket answered late shall not be escalated. | CR-01 (HD-11) | Escalation policy | Must | SR-15 | Implemented | 1 | PriorityEscalationTests |
 | SR-19 | F | The dashboard shall list escalated tickets with High first, then by earliest deadline. | CR-01 (HD-11) | Most urgent first | Should | SR-18, UR-07 | Implemented | 1 | PriorityEscalationTests, PriorityPageTests |
 | SR-20 | F | The priority shall be stored; databases created before HD-11 shall gain the column at startup with Medium for existing tickets. | CR-01 (HD-11) | Keep data and old deadlines | Must | SR-16 | Implemented | 1 | PriorityPersistenceTests |
@@ -118,7 +118,7 @@ Each NFR has a measure, a threshold and measurement conditions. Results are from
 | NFR-01 | Performance | The dashboard shall respond within 500 ms (median) with 1,000 tickets. | 1,000 synthetic Open tickets (all escalated, worst case for the list), Release build, Kestrel on localhost, SQLite file, AMD Ryzen 5 4600H, 15 GB RAM; one warm-up, then 20 sequential `curl` requests measuring `time_total`. | Median 58 ms, p95 87 ms, max 101 ms. **Pass.** |
 | NFR-02 | Usability / accessibility | Every visible form control on the create, details, dashboard and home pages shall have a programmatic label. | Rendered HTML from the Development server, parsed by a script that matches `label for`, wrapping labels and `aria-label`. | 8 of 8 controls labelled. **Pass.** No screen-reader test with participants yet. |
 | NFR-03 | Maintainability / process | The CI workflow shall report results within 3 minutes of a push. | Duration of successful `CI` runs in GitHub Actions history (54 runs, 6 Dec to 17 Dec 2026). | Median 49 s, max 113 s. **Pass.** |
-| NFR-04 | Reliability | No ticket shall be lost across a restart, a schema upgrade or a rollback to the previous release. | Integration tests on SQLite files; local rollback check new → `main` f50d745 → new on one file. | Tests pass; rollback check passed after fixing DF-05. **Pass.** |
+| NFR-04 | Reliability | No ticket shall be lost across a restart, a schema upgrade or a rollback to the previous release. | Integration tests on SQLite files; rollback new → old → new on one database, with `dotnet run` and with the Docker images `v0.2.0` → `v0.1.0` → `v0.2.0`. | Tests pass; both rollback checks passed after corrections documented in [operations](operations.md). **Pass.** |
 | NFR-05 | Security / privacy | Error and health responses shall not reveal file paths or exception details; only synthetic data shall be used. | `HealthCheckTests` check the exact 503 body; production mode uses the error page. | **Pass** for the health endpoint. The error page was not separately tested. |
 
 ## 8. Decision table: status changes (SR-12, SR-14)
@@ -193,21 +193,27 @@ Each NFR has a measure, a threshold and measurement conditions. Results are from
 
 ## 11. Validation and open questions
 
-The table records reviews that actually happened. A role-player review is still required by the brief.
+[Independent review and dispositions](client-review.md) distinguish current rules from suggested changes.
 
 | Date | Reviewer | Scope | Issue found | Decision |
 | --- | --- | --- | --- | --- |
 | 17 Dec 2026 | Team PR reviews (#4, #6, #9, #10) | HD-06 to HD-09 rules | See PR comments | Merged |
 | 28 Dec 2026 | Automated tests | SR-20 vs HD-08 restart path | DF-04: upgrade placed in a step not run on every restart path | Moved the upgrade |
-| Pending | Independent role-player | All SR marked "proposed default"; questions below | — | — |
+| 31 Dec 2026 | Independent student acting as IT coordinator | SRS 1.0, workflows, design and supporting code | Calendar, priority, early closure, access, notifications and ambiguity in metrics | Clarify release rules and UML. Record proposed policy changes separately. |
 
-Questions for the role-player:
+### Questions discussed
 
 1. Are 4 / 24 / 72 hours the right first-response limits? Should a weekend pause the clock?
 2. Should requesters choose the priority, or only staff?
 3. Is two reopens within 48 hours acceptable?
 4. Who may view a ticket by its ID? The prototype has no login.
 5. Should an escalated ticket notify someone? Notifications are currently out of scope.
+
+### Interpretation of the release
+
+- Staff may close a Resolved ticket immediately. A requester can only reopen it while it remains Resolved. The two-reopen limit applies across the whole ticket.
+- A reopened ticket retains its original first response. It has no separate escalation timer. Changing priority recalculates the deadline from creation and can reclassify a recorded response. Do not use this measure as an immutable staff performance record.
+- Staff and requester labels describe intended use. The demo does not enforce ownership. Viewing and assignment lack the local guard used for status and priority. Use synthetic data only.
 
 ## 12. Assumptions
 
@@ -237,10 +243,11 @@ Diagrams: [uml.md](uml.md). Change requests: §14.
 | 0.1 (later edits) | SR-05 to SR-11 added with HD-06, HD-07 and HD-09; the version number was not changed. |
 | 0.2 (HD-11) | SR-12 to SR-14 and SR-15 v1 added from HD-08, which had been documented only in `HD-08.md`. CR-01 applied. |
 | 1.0 draft (HD-13) | Restructured as an SRS: stakeholders, glossary, elicitation, user requirements, NFRs with measurements, decision table, form-based specifications, scenarios, traceability. SR-21 to SR-23 added. |
+| 1.1 (1 Jan 2027) | Record the independent review of 31 December, clarify release behaviour and link the Docker rehearsal. No application rule changed. |
 
 | Request | Requester | Reason | Affected | Impact | Decision | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| CR-01 | Course instructor (Topic 4 change challenge) | One deadline does not fit every ticket | SR-15 (changed), SR-16 to SR-20 (new), UR-07 | Domain, schema, three pages | Proposed values 4/24/72 h; team approval in the HD-11 PR | Implemented, review pending |
-| CR-02 | Team (rollback check, DF-05) | Previous release failed to insert after a rollback on a fresh database | SR-22 (new), SR-20 | Schema default only | Accepted | Implemented, review pending |
+| CR-01 | Course instructor (Topic 4 change challenge) | One deadline does not fit every ticket | SR-15 (changed), SR-16 to SR-20 (new), UR-07 | Domain, schema, three pages | 4/24/72 elapsed hours, see §11 | Implemented, PR #13 reviewed and merged |
+| CR-02 | Team (rollback check, DF-05) | Previous release failed to insert after a rollback on a fresh database | SR-22 (new), SR-20 | Schema default only | Accepted | Implemented, PR #14 reviewed and merged. Docker rollback verified |
 
 The brief asks for at least two meaningful changes, one affecting an implemented rule. CR-01 changes the implemented 24-hour rule. CR-02 comes from a real defect found during the rollback check.

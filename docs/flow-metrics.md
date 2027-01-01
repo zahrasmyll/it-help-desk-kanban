@@ -2,6 +2,10 @@
 
 Data: git commit times and GitHub pull request timestamps (UTC), read on 28 December 2026; HD-11 to HD-13 added on 31 December 2026. The GitHub Projects board history was not available to the script, so board columns are reconstructed from these events.
 
+## Board cross-check · 1 January 2027
+
+The [board](https://github.com/users/zahrasmyll/projects/1) showed six Done cards (issues #1, #3, #5, #7, #8 and #11). HD-11 through HD-13 are represented here by PRs #13 through #15. These three merges are additional delivery records, not evidence of three more board transitions. The #16 follow-up is part of HD-13. The table uses merge time as a proxy even where the approval policy was missed.
+
 ## Measurement points
 
 | Board column | Entered when | Left when |
@@ -45,7 +49,7 @@ The HD-11 to HD-13 commits are seconds apart (for example Red 5931e91 and Green 
 | 21 – 27 Dec | 0 |
 | 28 Dec – 3 Jan | 3 (HD-11, HD-12 on 29 Dec; HD-13 on 30 Dec) |
 
-Up to 20 December the maximum work in progress was 2 items In progress and 2 items In review, within the column limits in the Kanban policy (2 and 2). **From 28 to 29 December the In review limit was exceeded:** pull requests #13, #14 and #15 were opened together as a stack and were all In review for 1 d 20 h. Work item age on 31 December: no item is open.
+Up to 20 December the maximum work in progress was 2 items In progress and 2 items In review, within the column limits in the Kanban policy (2 and 2). **From 27 Dec 23:37 to 29 Dec 20:04 UTC (28–29 December in Türkiye) the In review limit was exceeded:** pull requests #13, #14 and #15 were opened together as a stack and were all In review for 1 d 20 h. At the 31 December cut-off, all nine primary PRs were merged. No open item age applies to that sample. Follow-up documentation is tracked separately.
 
 ## Observed bottleneck: review
 

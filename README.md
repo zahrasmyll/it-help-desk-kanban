@@ -5,6 +5,10 @@ Staff and requesters can create support tickets, assign them, move them through 
 
 Built with ASP.NET Core Razor Pages (.NET 10), Entity Framework Core and SQLite. Tests use xUnit.
 
+**Assessment:** [Evidence index](docs/evidence-index.md) · [Independent review](docs/client-review.md) · [Release v0.2.0](https://github.com/zahrasmyll/it-help-desk-kanban/tree/v0.2.0)
+
+Use synthetic data only. The application does not authenticate users or restrict ticket visibility by owner. Run it in an isolated demonstration environment.
+
 ## Features
 
 | Item | Feature |
@@ -30,7 +34,7 @@ dotnet run --project HelpDesk.Web --launch-profile http
 
 Open <http://localhost:5039>.
 
-The SQLite database `helpdesk.db` is created next to the web project on first start. Delete it to start with an empty database.
+The SQLite database `helpdesk.db` is created next to the web project on first start. For a fresh demonstration, point `HELPDESK_DB_PATH` at a new file before starting.
 
 ### Run the tests
 
@@ -38,7 +42,7 @@ The SQLite database `helpdesk.db` is created next to the web project on first st
 dotnet test HelpDesk.Tests/HelpDesk.Tests.csproj
 ```
 
-The tests use in-memory SQLite and do not touch `helpdesk.db`.
+The tests use isolated SQLite databases.
 
 ## Run with Docker
 
@@ -48,7 +52,7 @@ Requirements: [Docker Desktop](https://www.docker.com/products/docker-desktop/) 
 git clone https://github.com/zahrasmyll/it-help-desk-kanban.git
 cd it-help-desk-kanban
 docker build --tag helpdesk .
-docker run --rm --publish 8080:8080 --volume helpdesk-data:/app/data helpdesk
+docker run --rm --publish 127.0.0.1:8080:8080 --volume helpdesk-data:/app/data helpdesk
 ```
 
 Open <http://localhost:8080>. Stop the container with `Ctrl+C`.
@@ -81,4 +85,4 @@ Dockerfile         Multi-stage image for the web app
 
 ## Team process
 
-Work is tracked on the GitHub Kanban board (see `docs/kanban-policy.md`). Each item has an issue, a feature branch and a pull request. Changes follow Red → Green → Refactor (evidence in `docs/tdd-evidence.md`), are reviewed by another team member and are merged only after CI passes.
+The [Kanban board](https://github.com/users/zahrasmyll/projects/1) holds HD-05 through HD-10. The later delivery records use pull requests. See [policy](docs/kanban-policy.md), [measures and deviations](docs/flow-metrics.md) and [test-first evidence](docs/tdd-evidence.md).
