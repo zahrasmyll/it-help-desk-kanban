@@ -47,7 +47,7 @@ flowchart LR
 | View dashboard / escalated tickets | UR-06, UR-07, SR-07, SR-08, SR-19 |
 | Check health | SR-21 |
 
-Requester and staff are simulated roles in the local demo; there is no login (SR-23).
+Requester and staff describe intended actors. The local Development guard covers status and priority changes only. Reading and assignment do not verify identity (SR-23).
 
 ## 2. Class diagram (core domain and storage)
 
@@ -112,7 +112,7 @@ classDiagram
         +InitializeSchema()
         +EnsureWorkflowSchema()
     }
-    Ticket "1" *-- "1..*" TicketEvent : history
+    Ticket "1" *-- "0..*" TicketEvent : history
     Ticket --> TicketStatus
     Ticket --> TicketPriority
     Ticket ..> TicketRole : uses
@@ -120,7 +120,7 @@ classDiagram
     HelpDeskDbContext "1" o-- "0..*" Ticket : stores
 ```
 
-- A ticket owns its history: one creation event (step 0) plus one event per accepted status change. Events are stored in `TicketEvents` with the key (TicketId, Step).
+- A new ticket starts with a creation event (step 0) and gains an event for each accepted status change. A legacy row may have no events. Without step 0, the creation time and response deadline are unknown. Events are stored in `TicketEvents` with the key (TicketId, Step).
 - Tickets created before HD-08 have no step-0 event, so `CreatedUtc` and `ResponseDueUtc` are null.
 - `EnsureWorkflowSchema` is an extension method in `WorkflowSchema`; it is shown on the context for brevity.
 
@@ -215,4 +215,4 @@ stateDiagram-v2
 
 1. **Rules in the domain class, not in page handlers.** Tests cover every rule without HTTP or a database, which gives fast Red–Green cycles and 100% line coverage of the Domain folder. Trade-off: the page handlers repeat a small amount of error mapping.
 2. **SQLite with in-place additive upgrades instead of EF migrations.** One file, no server, easy Docker volume. Trade-off: each upgrade needs a hand-written check and a test with an older schema (TicketSchemaTests, PriorityPersistenceTests), and DF-04 and DF-05 came from this choice.
-3. **Simulated roles limited to the local demo.** Keeps the course scope without building authentication. Trade-off: the deployed container cannot demonstrate the workflow buttons (documented in the README).
+3. **Status and priority actions limited to the local demo.** Keeps the course scope without building authentication. Trade-off: the deployed container cannot demonstrate the workflow buttons (documented in the README).
